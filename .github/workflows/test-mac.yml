@@ -1,0 +1,13 @@
+name: Test on Mac
+# Started by hand (Actions, Test on Mac, Run workflow): GitHub often has no free Mac, and a waiting job would fail the normal tests.
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm test
+        env: { PWA_SKILLS_NO_SANDBOX: "1" }
