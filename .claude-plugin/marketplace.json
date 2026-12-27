@@ -1,0 +1,17 @@
+{
+  "name": "pwalive",
+  "description": "Free tools for Progressive Web Apps by pwa.live.",
+  "owner": {
+    "name": "pwa.live",
+    "url": "https://www.pwa.live"
+  },
+  "plugins": [
+    {
+      "name": "pwa-skills",
+      "source": "./",
+      "description": "Skills that teach AI coding agents to build installable, offline-ready web apps (PWAs) properly.",
+      "version": "1.0.0",
+      "category": "development"
+    }
+  ]
+}

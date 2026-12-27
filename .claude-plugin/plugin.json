@@ -1,0 +1,19 @@
+{
+  "name": "pwa-skills",
+  "version": "1.0.0",
+  "description": "Skills that teach AI coding agents to build installable, offline-ready web apps (PWAs) properly.",
+  "author": {
+    "name": "pwa.live",
+    "url": "https://www.pwa.live"
+  },
+  "homepage": "https://www.pwa.live/projects/pwa-skills/",
+  "repository": "https://github.com/pwalive/pwa-skills",
+  "license": "MIT",
+  "keywords": [
+    "pwa",
+    "service-worker",
+    "offline",
+    "web-push",
+    "manifest"
+  ]
+}

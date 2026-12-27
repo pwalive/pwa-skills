@@ -1,0 +1,23 @@
+{
+  "name": "pwa-skills",
+  "version": "1.0.0",
+  "description": "Skills that teach AI coding agents to build installable, offline-ready web apps (PWAs) properly.",
+  "type": "module",
+  "bin": { "pwa-skills": "cli/pwa-skills.mjs" },
+  "files": ["cli", "src", "skills", "dist", "catalog.json", "gemini-extension.json", ".claude-plugin"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check",
+    "test": "npm run check && npm run test:fast && npm run test:browser",
+    "test:fast": "node --test --test-force-exit tests/skills.test.mjs tests/audit.test.mjs tests/cli.test.mjs",
+    "test:browser": "node --test --test-force-exit --test-timeout=60000 tests/browser.test.mjs tests/scripts.test.mjs",
+    "test:links": "node scripts/check-links.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "keywords": ["pwa", "progressive-web-app", "agent-skills", "skills", "claude-code", "codex", "cursor", "copilot", "gemini", "service-worker", "offline", "web-push", "manifest"],
+  "homepage": "https://www.pwa.live/projects/pwa-skills/",
+  "repository": { "type": "git", "url": "git+https://github.com/pwalive/pwa-skills.git" },
+  "bugs": "https://github.com/pwalive/pwa-skills/issues",
+  "author": "pwa.live (https://www.pwa.live)",
+  "license": "MIT"
+}

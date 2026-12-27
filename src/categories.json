@@ -1,0 +1,9 @@
+[
+  { "id": "start", "title": "Start Here", "text": "Plan the work, convert a site, set up a framework" },
+  { "id": "install", "title": "Install", "text": "Manifest, icons, install button, iPhone and iPad" },
+  { "id": "offline", "title": "Offline and Updates", "text": "Service worker, offline data, new versions, emergency repair" },
+  { "id": "engage", "title": "Notifications and Device", "text": "Push, sharing, files, badges" },
+  { "id": "quality", "title": "Quality", "text": "Audit, tests, debugging, security, speed, accessibility" },
+  { "id": "publish", "title": "Publish", "text": "App stores, moving, numbers, first users" },
+  { "id": "app-types", "title": "By Kind of App", "text": "Shops, content, SaaS, bookings, field work, media, games, learning" }
+]
