@@ -450,6 +450,7 @@ Guides: [Custom install button](https://www.pwa.live/learn/custom-install-button
 ### pwa-install-prompt/assets/install.js
 
 ```js
+/*! pwa-skills: pwa-install-prompt/install.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * An install button that appears only when it can do something.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
@@ -739,6 +740,7 @@ Guides: [Offline-first data](https://www.pwa.live/learn/offline-first-data/) · 
 ### pwa-offline-data/assets/live-connection.js
 
 ```js
+/*! pwa-skills: pwa-offline-data/live-connection.js 1.1.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * A WebSocket that comes back by itself, for chats, live orders and shared documents. No packages needed.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
@@ -862,6 +864,7 @@ export function createLiveConnection({
 ### pwa-offline-data/assets/outbox.js
 
 ```js
+/*! pwa-skills: pwa-offline-data/outbox.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Saves changes on the device first and sends them when it can. No packages needed.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
@@ -989,6 +992,7 @@ Guides: [Debugging service workers](https://www.pwa.live/learn/debugging-service
 ### pwa-rescue/assets/sw.js
 
 ```js
+/*! pwa-skills: pwa-rescue/sw.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Emergency service worker from PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
  *
@@ -1074,6 +1078,7 @@ Guides: [Caching strategies](https://www.pwa.live/learn/caching-strategies/) · 
 
 ```html
 <!doctype html>
+<!-- pwa-skills: pwa-service-worker/offline.html 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -1103,6 +1108,7 @@ Guides: [Caching strategies](https://www.pwa.live/learn/caching-strategies/) · 
 ### pwa-service-worker/assets/sw.js
 
 ```js
+/*! pwa-skills: pwa-service-worker/sw.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Service worker template from PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
  *
@@ -1289,6 +1295,7 @@ Guides: [Service worker lifecycle](https://www.pwa.live/learn/service-worker-lif
 ### pwa-updates/assets/register.js
 
 ```js
+/*! pwa-skills: pwa-updates/register.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Registers the service worker and tells people when a new version is ready.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
@@ -1416,6 +1423,7 @@ Guides: [Sharing](https://www.pwa.live/learn/share-target-and-web-share/) · [Fi
 ### pwa-app-features/assets/share-target-sw.js
 
 ```js
+/*! pwa-skills: pwa-app-features/share-target-sw.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Receives files shared to the installed app. Add it to your service worker BEFORE the general fetch event.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
@@ -1503,6 +1511,7 @@ Guides: [Web push notifications](https://www.pwa.live/learn/web-push-notificatio
 ### pwa-push/assets/push-client.js
 
 ```js
+/*! pwa-skills: pwa-push/push-client.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * The page's side of web push. From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
  * Call turnOn() from a click, never when the page loads.
@@ -1549,6 +1558,7 @@ export async function turnOff({ url = '/api/push/subscriptions' } = {}) {
 ### pwa-push/assets/push-sw.js
 
 ```js
+/*! pwa-skills: pwa-push/push-sw.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Add this to your service worker. From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
  * Message format: { "title": "", "body": "", "url": "/path", "tag": "", "unread": 0 }
@@ -1584,6 +1594,7 @@ self.addEventListener('notificationclick', (event) => {
 ### pwa-push/assets/send.mjs
 
 ```js
+/*! pwa-skills: pwa-push/send.mjs 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * The server's side of web push for Node 20 or newer: npm install web-push
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
@@ -1724,6 +1735,22 @@ It is a way to compare before and after, not a goal. Never add a feature that th
 With `--private` the script opens the pages like a visitor without an account. "Opens without a sign-in" is an error: fix it on the server, not in the page. When the server sends the same empty app for every address, check the address that sends the data.
 
 It has no account, so it cannot see what a signed-in person gets. Look at one signed-in answer by hand: it needs `Cache-Control: private, no-store`. Then use `pwa-test` with `--private` to see whether the app saves such a page on the device.
+
+## Files copied from these skills
+
+Files from the `assets/` folders, such as `sw.js`, start with a mark that names their version. The audit says when there is a newer one. To see all of them, together with the installed skills:
+
+```bash
+npx github:pwalive/pwa-skills outdated   # compares with the newest release, needs the internet
+node scripts/copies.mjs                  # the same for copied files, compares with this skill's version
+```
+
+Both only read. For each old file:
+
+- "You did not change it": replace it with the new one. Keep the first line.
+- "You changed it": open both addresses that are named, carry over only what is new, and keep the person's changes. Then write the new version in the first line.
+
+Afterwards test the app offline and after an update, because most of these files are part of the service worker.
 
 ## What it cannot see
 
@@ -1924,6 +1951,7 @@ Guides: [PWA security](https://www.pwa.live/learn/pwa-security/) · Study: [Sign
 ### pwa-security/assets/session.js
 
 ```js
+/*! pwa-skills: pwa-security/session.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Private data that stays gone after sign-out, also when another tab is still working.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
@@ -2030,6 +2058,7 @@ Guides: [Testing PWAs](https://www.pwa.live/learn/testing-pwas/) · [Debugging s
 ### pwa-test/assets/pwa.spec.js
 
 ```js
+/*! pwa-skills: pwa-test/pwa.spec.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 // Playwright tests for a PWA. From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
 // Run them against a production build. Most frameworks have no service worker in development.
 import { test, expect } from '@playwright/test';

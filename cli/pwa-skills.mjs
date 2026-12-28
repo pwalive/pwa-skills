@@ -2,10 +2,11 @@
 // Command line for PWA Skills. No packages, no tracking, no network, except for the sites you ask it to check.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { agents, categories, filesIn, oneFile, readSkills, ROOT, json } from '../src/library.mjs';
+import { copiesInFolder, describe, newer } from '../skills/pwa-audit/scripts/copies.mjs';
 
 const HELP = `PWA Skills ${json('package.json').version}
 
@@ -14,6 +15,7 @@ const HELP = `PWA Skills ${json('package.json').version}
   pwa-skills add --category offline        only some categories
   pwa-skills add --skill pwa-push,pwa-ios  only some skills
   pwa-skills remove                        remove them again
+  pwa-skills outdated                      what is out of date here: skills, and code copied from them
   pwa-skills agents                        the AI tools it knows, and their folders
   pwa-skills export --out pwa-skills.md    one file for any AI chat
 
@@ -94,7 +96,7 @@ function add() {
       const to = join(folder, skill.name);
       const there = existsSync(to);
       const same = there && JSON.stringify(print(to)) === JSON.stringify(print(skill.folder));
-      if (there && !same && !options.force && !untouched(to, state.skills[skill.name])) { console.log(`  kept     ${skill.name}: you changed it. Use --force to replace it.`); kept += 1; continue; }
+      if (there && !same && !options.force && !untouched(to, state.skills[skill.name])) { console.log(`  kept     ${skill.name}: ${state.skills[skill.name] ? 'you changed it' : 'it was not installed with this command, so it may hold your changes'}. Use --force to replace it.`); kept += 1; continue; }
       console.log(`  ${same ? 'same    ' : there ? 'updated ' : 'added   '} ${skill.name}`);
       if (options['dry-run']) continue;
       if (!same) { mkdirSync(folder, { recursive: true }); if (there) rmSync(to, { recursive: true }); cpSync(skill.folder, to, { recursive: true }); }
@@ -102,7 +104,7 @@ function add() {
     }
     if (!options['dry-run']) writeState(folder, { version: json('package.json').version, source: 'https://github.com/pwalive/pwa-skills', skills: state.skills });
   }
-  console.log(options['dry-run'] ? '\nNothing was changed.' : `\nDone. Start a new chat with your AI tool and ask, for example: "Make this site a PWA."${kept ? `\n${kept} changed skills were kept.` : ''}`);
+  console.log(options['dry-run'] ? '\nNothing was changed.' : `\nDone. Start a new chat with your AI tool and ask, for example: "Make this site a PWA."${kept ? `\n${kept} ${kept === 1 ? 'skill was' : 'skills were'} kept as before.` : ''}`);
 }
 
 function remove() {
@@ -121,6 +123,39 @@ function remove() {
   }
 }
 
+/** Installed skills by folder and version. Two folders can be links to the same place. */
+function installed() {
+  const folders = new Map();
+  for (const agent of agents) {
+    const folder = options.global ? agent.global && join(homedir(), agent.global.replace(/^~\//, '')) : resolve(agent.project);
+    if (!folder || !existsSync(folder)) continue;
+    const state = readState(folder);
+    for (const { name } of readSkills()) {
+      const path = join(folder, name, 'SKILL.md');
+      if (!existsSync(path)) continue;
+      const version = /^\s+version:\s*"?(\d+\.\d+\.\d+)/m.exec(readFileSync(path, 'utf8'))?.[1];
+      if (version) folders.set(realpathSync(path), { folder: options.global ? agent.global : agent.project, version, command: state.skills[name] ? 'npx github:pwalive/pwa-skills add' : 'npx skills update' });
+    }
+  }
+  const groups = new Map();
+  for (const { folder, version, command } of folders.values()) { const key = `${folder} ${version} ${command}`; groups.set(key, { folder, version, command, skills: (groups.get(key)?.skills || 0) + 1 }); }
+  return [...groups.values()].sort((a, b) => a.folder.localeCompare(b.folder));
+}
+
+function outdated() {
+  const { version } = json('package.json');
+  const skills = installed().map((group) => ({ ...group, latest: version, old: newer(version, group.version) }));
+  const copies = options.global ? [] : copiesInFolder('.');
+  if (options.json) console.log(JSON.stringify({ version, skills, copies }, null, 2));
+  else {
+    const flag = options.global ? ' --global' : '';
+    console.log(`Compared with PWA Skills ${version}. Nothing was changed.\n\nInstalled skills`);
+    console.log(skills.map((group) => `${group.old ? 'OLD ' : 'OK  '}  ${group.folder}  ${group.skills} ${group.skills === 1 ? 'skill' : 'skills'} from ${group.version}${group.old ? `\n      Update with: ${group.command}${flag}` : ''}`).join('\n') || 'None were found.');
+    if (!options.global) console.log(`\nFiles copied from them into your project\n${describe(copies)}`);
+  }
+  process.exitCode = [...skills, ...copies].some((item) => item.old) ? 1 : 0;
+}
+
 const commands = {
   list() {
     const skills = chosen();
@@ -130,7 +165,7 @@ const commands = {
       if (mine.length) console.log(`${title}  (--category ${id})\n${mine.map((skill) => `  ${skill.name.padEnd(20)} ${skill.title}`).join('\n')}\n`);
     }
   },
-  add, remove,
+  add, remove, outdated,
   agents() { for (const { id, name, project } of agents) console.log(`${id.padEnd(18)} ${name.padEnd(24)} ${project}`); },
   export() {
     const text = oneFile(chosen());

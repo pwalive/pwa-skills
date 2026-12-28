@@ -4,7 +4,7 @@ description: Plans the way of a web app into the Apple App Store, with Capacitor
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.1.0"
+  version: "1.2.0"
   category: publish
 ---
 

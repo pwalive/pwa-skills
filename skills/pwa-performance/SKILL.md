@@ -4,7 +4,7 @@ description: Makes a PWA start and react faster, on the first visit and from the
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.1.0"
+  version: "1.2.0"
   category: quality
 ---
 

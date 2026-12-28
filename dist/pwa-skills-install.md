@@ -106,6 +106,7 @@ Guides: [Custom install button](https://www.pwa.live/learn/custom-install-button
 ### pwa-install-prompt/assets/install.js
 
 ```js
+/*! pwa-skills: pwa-install-prompt/install.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * An install button that appears only when it can do something.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/

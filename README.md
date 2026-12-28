@@ -100,7 +100,10 @@ npx github:pwalive/pwa-skills icons logo.svg --background "#1d4ed8" --out public
   with:
     target: ./dist      # a build folder, or a web address
     source: ./src       # optional: names the file and line in your code
+    strict: true        # optional: warnings fail too
 ```
+
+For a web address, `private: account,orders` checks the private pages as well.
 
 Prefer the browser? Use the free [PWA checker](https://www.pwa.live/tools/pwa-checker/).
 
@@ -165,6 +168,30 @@ The file is long. For a smaller model, take [one category](dist/) instead.
 
 **By hand:** copy the folders you want from [skills/](skills/) into your tool's folder. [The list of folders](docs/ai-tools.md) has them all.
 
+### Stay up to date
+
+Your AI copies some of our files into your project, such as the service worker. When we improve one later, this tells you:
+
+```bash
+npx github:pwalive/pwa-skills outdated
+```
+
+The answer for a project that installed version 1.0.0:
+
+```text
+Installed skills
+OLD   .claude/skills  34 skills from 1.0.0
+      Update with: npx skills update
+
+Files copied from them into your project
+OK    public/sw.js:2            pwa-service-worker/sw.js 1.0.0
+OK    src/live-connection.js:2  pwa-offline-data/live-connection.js 1.1.0
+```
+
+For an old file it says what changed, whether you changed your copy, and where to find both versions. It never changes a file. The `audit` gives a tip about old copies too, also on a live site.
+
+What is new in each version: [changelog](CHANGELOG.md).
+
 ## What You Can Ask
 
 You do not need to know the skill names. Say what you want:
@@ -191,7 +218,7 @@ You do not need to know the skill names. Say what you want:
 | "Send a notification when an order ships"<br>"Notifications do not arrive on iPhone" | [`pwa-push`](skills/pwa-push/SKILL.md) |
 | **Quality** | |
 | "Can people use the app with a screen reader?" | [`pwa-accessibility`](skills/pwa-accessibility/SKILL.md) |
-| "Check my site and list what is missing for a PWA"<br>"Can someone open my customers' pages without signing in?" | [`pwa-audit`](skills/pwa-audit/SKILL.md) |
+| "Check my site and list what is missing for a PWA"<br>"Can someone open my customers' pages without signing in?"<br>"Are the files we copied from PWA Skills still up to date?" | [`pwa-audit`](skills/pwa-audit/SKILL.md) |
 | "Why is there no install button?"<br>"It works on my computer but not on the live site" | [`pwa-debug`](skills/pwa-debug/SKILL.md) |
 | "The app starts slowly from the icon" | [`pwa-performance`](skills/pwa-performance/SKILL.md) |
 | "Two people share a computer. Is anything left after signing out?" | [`pwa-security`](skills/pwa-security/SKILL.md) |
@@ -307,7 +334,7 @@ Shops, content, SaaS, bookings, field work, media, games, learning.
 ## How It Is Tested
 
 - The code templates run in a real Chrome. "Offline" means that the server is really stopped.
-- The tests cover a slow network, an update with an open tab, a stuck service worker, a refused and a repeated upload, and a sign-out while a request is still running.
+- The tests cover a slow network, an update with an open tab, a stuck service worker, a refused and a repeated upload, a sign-out while a request is still running, and a live connection that dies without a word.
 - Every skill is checked against the [Agent Skills format](https://agentskills.io/specification), and every file and link it names must exist.
 - Some rules come from our own published studies, with data and code: [updates](https://www.pwa.live/research/service-worker-updates/), [signing out](https://www.pwa.live/research/signing-out/), [saved work](https://www.pwa.live/research/saved-work/).
 
@@ -323,7 +350,7 @@ What is not tested: every AI tool and model. They differ in how well they follow
 
 **Which languages?** The skills are in English. Your AI answers in yours.
 
-**How do I update?** Run `npx skills update`, or our `add` command again. It keeps files that you changed.
+**How do I update?** Run `npx skills update`, or our `add` command again, which keeps files that you changed. `npx github:pwalive/pwa-skills outdated` tells you [if you need to](#stay-up-to-date).
 
 ## Help Us Make It Better
 

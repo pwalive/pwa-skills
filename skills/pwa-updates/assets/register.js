@@ -1,3 +1,4 @@
+/*! pwa-skills: pwa-updates/register.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Registers the service worker and tells people when a new version is ready.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/

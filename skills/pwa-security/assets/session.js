@@ -1,3 +1,4 @@
+/*! pwa-skills: pwa-security/session.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Private data that stays gone after sign-out, also when another tab is still working.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/

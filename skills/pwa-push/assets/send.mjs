@@ -1,3 +1,4 @@
+/*! pwa-skills: pwa-push/send.mjs 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * The server's side of web push for Node 20 or newer: npm install web-push
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/

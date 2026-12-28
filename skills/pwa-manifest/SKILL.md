@@ -4,7 +4,7 @@ description: Creates, fixes and explains the web app manifest, with name, id, st
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.1.0"
+  version: "1.2.0"
   category: install
 ---
 

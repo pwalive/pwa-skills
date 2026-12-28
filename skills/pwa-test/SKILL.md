@@ -4,7 +4,7 @@ description: Tests a PWA in a real browser, offline, after an update, on install
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.1.0"
+  version: "1.2.0"
   category: quality
 ---
 

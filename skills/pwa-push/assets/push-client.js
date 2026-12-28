@@ -1,3 +1,4 @@
+/*! pwa-skills: pwa-push/push-client.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * The page's side of web push. From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
  * Call turnOn() from a click, never when the page loads.

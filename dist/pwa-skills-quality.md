@@ -124,6 +124,22 @@ With `--private` the script opens the pages like a visitor without an account. "
 
 It has no account, so it cannot see what a signed-in person gets. Look at one signed-in answer by hand: it needs `Cache-Control: private, no-store`. Then use `pwa-test` with `--private` to see whether the app saves such a page on the device.
 
+## Files copied from these skills
+
+Files from the `assets/` folders, such as `sw.js`, start with a mark that names their version. The audit says when there is a newer one. To see all of them, together with the installed skills:
+
+```bash
+npx github:pwalive/pwa-skills outdated   # compares with the newest release, needs the internet
+node scripts/copies.mjs                  # the same for copied files, compares with this skill's version
+```
+
+Both only read. For each old file:
+
+- "You did not change it": replace it with the new one. Keep the first line.
+- "You changed it": open both addresses that are named, carry over only what is new, and keep the person's changes. Then write the new version in the first line.
+
+Afterwards test the app offline and after an update, because most of these files are part of the service worker.
+
 ## What it cannot see
 
 It does not run the page. So it cannot prove that the app works offline, looks right or can be used with a keyboard. Continue with:
@@ -323,6 +339,7 @@ Guides: [PWA security](https://www.pwa.live/learn/pwa-security/) · Study: [Sign
 ### pwa-security/assets/session.js
 
 ```js
+/*! pwa-skills: pwa-security/session.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Private data that stays gone after sign-out, also when another tab is still working.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
@@ -429,6 +446,7 @@ Guides: [Testing PWAs](https://www.pwa.live/learn/testing-pwas/) · [Debugging s
 ### pwa-test/assets/pwa.spec.js
 
 ```js
+/*! pwa-skills: pwa-test/pwa.spec.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 // Playwright tests for a PWA. From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
 // Run them against a production build. Most frameworks have no service worker in development.
 import { test, expect } from '@playwright/test';

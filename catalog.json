@@ -1,6 +1,6 @@
 {
   "name": "pwa-skills",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Skills that teach AI coding agents to build installable, offline-ready web apps (PWAs) properly.",
   "homepage": "https://www.pwa.live/projects/pwa-skills/",
   "repository": "https://github.com/pwalive/pwa-skills",
@@ -177,6 +177,7 @@
           "description": "Checks a PWA, live or as a finished build, and lists what to fix for manifest, icons, screenshots, service worker, iPhone, security and private pages, with a score. Use for a PWA audit, review or check before launch, for a replacement of the old Lighthouse PWA score, or as a check in CI.",
           "files": [
             "SKILL.md",
+            "scripts/copies.mjs",
             "scripts/pwa-audit.mjs"
           ]
         },

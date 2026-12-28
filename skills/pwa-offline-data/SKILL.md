@@ -4,7 +4,7 @@ description: Lets people read and change data without a connection and sends it 
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.1.0"
+  version: "1.2.0"
   category: offline
 ---
 

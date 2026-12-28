@@ -82,6 +82,7 @@ Guides: [Sharing](https://www.pwa.live/learn/share-target-and-web-share/) · [Fi
 ### pwa-app-features/assets/share-target-sw.js
 
 ```js
+/*! pwa-skills: pwa-app-features/share-target-sw.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Receives files shared to the installed app. Add it to your service worker BEFORE the general fetch event.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
@@ -169,6 +170,7 @@ Guides: [Web push notifications](https://www.pwa.live/learn/web-push-notificatio
 ### pwa-push/assets/push-client.js
 
 ```js
+/*! pwa-skills: pwa-push/push-client.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * The page's side of web push. From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
  * Call turnOn() from a click, never when the page loads.
@@ -215,6 +217,7 @@ export async function turnOff({ url = '/api/push/subscriptions' } = {}) {
 ### pwa-push/assets/push-sw.js
 
 ```js
+/*! pwa-skills: pwa-push/push-sw.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Add this to your service worker. From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
  * Message format: { "title": "", "body": "", "url": "/path", "tag": "", "unread": 0 }
@@ -250,6 +253,7 @@ self.addEventListener('notificationclick', (event) => {
 ### pwa-push/assets/send.mjs
 
 ```js
+/*! pwa-skills: pwa-push/send.mjs 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * The server's side of web push for Node 20 or newer: npm install web-push
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/

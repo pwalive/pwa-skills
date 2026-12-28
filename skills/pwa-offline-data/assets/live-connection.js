@@ -1,3 +1,4 @@
+/*! pwa-skills: pwa-offline-data/live-connection.js 1.1.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * A WebSocket that comes back by itself, for chats, live orders and shared documents. No packages needed.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/

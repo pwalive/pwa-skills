@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- `npx github:pwalive/pwa-skills outdated` says which installed skills are out of date, and which files that were copied from them have a newer version, with what changed. It never changes a file.
+- Every file that people copy now starts with a mark that names its version. Copies from 1.0 and 1.1 are recognized too.
+- The audit gives a tip when a site uses an old copy, and a warning when the newer one fixes a serious error.
+
 ## 1.1.0
 
 - The audit gives a score from 0 to 100, in total and for each area. It counts only what it can prove.

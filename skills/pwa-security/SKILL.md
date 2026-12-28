@@ -4,7 +4,7 @@ description: Protects a PWA against leaked private pages, data that survives sig
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.1.0"
+  version: "1.2.0"
   category: quality
 ---
 

@@ -4,7 +4,7 @@ description: Gets a PWA ready for the Microsoft Store on Windows, with a package
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.1.0"
+  version: "1.2.0"
   category: publish
 ---
 

@@ -4,7 +4,7 @@ description: Sets up a PWA in a specific framework or site builder, such as Vite
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.1.0"
+  version: "1.2.0"
   category: start
 ---
 

@@ -4,7 +4,7 @@ description: Checks a PWA, live or as a finished build, and lists what to fix fo
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.1.0"
+  version: "1.2.0"
   category: quality
 ---
 
@@ -59,6 +59,22 @@ It is a way to compare before and after, not a goal. Never add a feature that th
 With `--private` the script opens the pages like a visitor without an account. "Opens without a sign-in" is an error: fix it on the server, not in the page. When the server sends the same empty app for every address, check the address that sends the data.
 
 It has no account, so it cannot see what a signed-in person gets. Look at one signed-in answer by hand: it needs `Cache-Control: private, no-store`. Then use `pwa-test` with `--private` to see whether the app saves such a page on the device.
+
+## Files copied from these skills
+
+Files from the `assets/` folders, such as `sw.js`, start with a mark that names their version. The audit says when there is a newer one. To see all of them, together with the installed skills:
+
+```bash
+npx github:pwalive/pwa-skills outdated   # compares with the newest release, needs the internet
+node scripts/copies.mjs                  # the same for copied files, compares with this skill's version
+```
+
+Both only read. For each old file:
+
+- "You did not change it": replace it with the new one. Keep the first line.
+- "You changed it": open both addresses that are named, carry over only what is new, and keep the person's changes. Then write the new version in the first line.
+
+Afterwards test the app offline and after an update, because most of these files are part of the service worker.
 
 ## What it cannot see
 

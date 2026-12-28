@@ -76,7 +76,7 @@ These are examples. Use your own words, in your own language.
 | You say | Your AI uses |
 |---|---|
 | "Can people use the app with a screen reader?" | [`pwa-accessibility`](../skills/pwa-accessibility/SKILL.md) |
-| "Check my site and list what is missing for a PWA"<br>"Can someone open my customers' pages without signing in?" | [`pwa-audit`](../skills/pwa-audit/SKILL.md) |
+| "Check my site and list what is missing for a PWA"<br>"Can someone open my customers' pages without signing in?"<br>"Are the files we copied from PWA Skills still up to date?" | [`pwa-audit`](../skills/pwa-audit/SKILL.md) |
 | "Why is there no install button?"<br>"It works on my computer but not on the live site" | [`pwa-debug`](../skills/pwa-debug/SKILL.md) |
 | "The app starts slowly from the icon" | [`pwa-performance`](../skills/pwa-performance/SKILL.md) |
 | "Two people share a computer. Is anything left after signing out?" | [`pwa-security`](../skills/pwa-security/SKILL.md) |

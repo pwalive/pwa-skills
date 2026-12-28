@@ -4,7 +4,7 @@ description: Builds an own install button and decides when to show it, with help
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.1.0"
+  version: "1.2.0"
   category: install
 ---
 

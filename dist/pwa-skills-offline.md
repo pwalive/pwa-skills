@@ -103,6 +103,7 @@ Guides: [Offline-first data](https://www.pwa.live/learn/offline-first-data/) · 
 ### pwa-offline-data/assets/live-connection.js
 
 ```js
+/*! pwa-skills: pwa-offline-data/live-connection.js 1.1.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * A WebSocket that comes back by itself, for chats, live orders and shared documents. No packages needed.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
@@ -226,6 +227,7 @@ export function createLiveConnection({
 ### pwa-offline-data/assets/outbox.js
 
 ```js
+/*! pwa-skills: pwa-offline-data/outbox.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Saves changes on the device first and sends them when it can. No packages needed.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
@@ -353,6 +355,7 @@ Guides: [Debugging service workers](https://www.pwa.live/learn/debugging-service
 ### pwa-rescue/assets/sw.js
 
 ```js
+/*! pwa-skills: pwa-rescue/sw.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Emergency service worker from PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
  *
@@ -438,6 +441,7 @@ Guides: [Caching strategies](https://www.pwa.live/learn/caching-strategies/) · 
 
 ```html
 <!doctype html>
+<!-- pwa-skills: pwa-service-worker/offline.html 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -467,6 +471,7 @@ Guides: [Caching strategies](https://www.pwa.live/learn/caching-strategies/) · 
 ### pwa-service-worker/assets/sw.js
 
 ```js
+/*! pwa-skills: pwa-service-worker/sw.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Service worker template from PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
  *
@@ -653,6 +658,7 @@ Guides: [Service worker lifecycle](https://www.pwa.live/learn/service-worker-lif
 ### pwa-updates/assets/register.js
 
 ```js
+/*! pwa-skills: pwa-updates/register.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Registers the service worker and tells people when a new version is ready.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/

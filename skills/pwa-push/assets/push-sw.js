@@ -1,3 +1,4 @@
+/*! pwa-skills: pwa-push/push-sw.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Add this to your service worker. From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
  * Message format: { "title": "", "body": "", "url": "/path", "tag": "", "unread": 0 }

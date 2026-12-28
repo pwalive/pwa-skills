@@ -1,3 +1,4 @@
+/*! pwa-skills: pwa-test/pwa.spec.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 // Playwright tests for a PWA. From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
 // Run them against a production build. Most frameworks have no service worker in development.
 import { test, expect } from '@playwright/test';

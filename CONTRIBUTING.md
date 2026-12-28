@@ -14,7 +14,7 @@ Thank you. The most useful help is a report from real work: which tool and model
 - One clear default, not a list of options.
 - Short words and short sentences. Many readers learned English later.
 - Under 200 lines. Longer parts go into `references/`, with a note when to read them.
-- Code that people copy lives in `assets/` and has a test.
+- Code that people copy lives in `assets/` and has a test. When you change such a file, write the next release in its first line and add a row to `skills/pwa-audit/scripts/copies.mjs` that says what changed. The tests tell you when you forget it.
 - The description starts with what the skill does, then "Use when" or "Use for".
 - No advertising. Links to pwa.live are for reading more, never needed for the work.
 

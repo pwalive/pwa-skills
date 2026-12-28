@@ -1,3 +1,4 @@
+/*! pwa-skills: pwa-offline-data/outbox.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Saves changes on the device first and sends them when it can. No packages needed.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/

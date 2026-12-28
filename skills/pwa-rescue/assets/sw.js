@@ -1,3 +1,4 @@
+/*! pwa-skills: pwa-rescue/sw.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Emergency service worker from PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
  *

@@ -13,6 +13,7 @@
 import { createServer } from 'node:http';
 import { existsSync, readdirSync, realpathSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, relative, resolve, sep } from 'node:path';
+import { copiesIn, copiesInFolder } from './copies.mjs';
 
 const SWITCHES = ['json', 'markdown', 'strict'];
 const options = {};
@@ -256,6 +257,17 @@ function checkPage(page, parts, live) {
   if (large.length) check(!plain.length, 2, 'warning', 'Page', `${plain.length && nameOf(plain[0].url)}${plain.length > 1 ? ` and ${plain.length - 1} more` : ''} ${plain.length > 1 ? 'are' : 'is'} sent without compression (${Math.round(plain.reduce((sum, { body }) => sum + body.length, 0) / 1024)} KB).`, 'Turn on Brotli or gzip for HTML, CSS and JavaScript on the server or CDN.', 'pwa-performance');
 }
 
+/** Files copied from PWA Skills. Only a newer one that fixes a serious error costs points. */
+function checkCopies(copies) {
+  const old = new Map();
+  for (const copy of copies) if (copy.old && !old.has(copy.id)) old.set(copy.id, copy);      // the code comes before the build
+  for (const { where, id, version, latest, important, news } of old.values()) {
+    const title = `${id.split('/')[1]} was copied from PWA Skills ${version}. There is a newer one, ${latest}.`;
+    const fix = [...news.map(({ what }) => what), 'Compare the two: npx github:pwalive/pwa-skills outdated'].join(' ');
+    if (important) check(false, 2, 'warning', 'App', title, fix, '', where); else add('tip', 'App', title, fix, '', where);
+  }
+}
+
 /** Hints from the code. With the whole code at hand they are warnings, otherwise only tips. */
 function checkCode({ files, whole, worker, page, app }) {
   const all = files.map(({ text }) => text).join('\n');
@@ -357,7 +369,7 @@ async function checkWorker(page, app, live, parts, source) {
     if (/showNotification/.test(text)) check(/notificationclick/.test(text), 1, 'warning', area, 'A tap on a notification does nothing.', 'Open the right page in a notificationclick event.', 'web-push-notifications', at(/showNotification/));
   }
   if (/skipWaiting\s*\(/.test(text) && !/registration\s*\.\s*unregister\s*\(/.test(text) && !/SKIP_WAITING|addEventListener\(\s*["'`]message["'`]|\bonmessage\s*=/.test(text)) add('tip', area, 'A new version takes over open tabs at once, so a tab can lose files that it still needs.', 'Let it wait until the person agrees, or keep the old files for a while.', 'service-worker-lifecycle', at(/skipWaiting\s*\(/));
-  return { text, files: parted };
+  return { text, files: parted, raw: pieces.map((piece) => file(piece.url, piece.text)) };
 }
 
 const LOCAL = ['localhost', '127.0.0.1', '[::1]'];
@@ -488,6 +500,9 @@ async function main() {
     // The source first: that is where a person can fix it.
     const loaded = live ? [page, ...parts.scripts, ...parts.styles].map((part) => file(part.url, code(withoutComments(part.text)))) : readFolder(target, true);
     checkCode({ files: [...source, ...loaded], whole: !live || source.length > 0, worker, page, app });
+    const inFolder = (root) => copiesInFolder(root).map((copy) => ({ ...copy, where: `${join(root, copy.file).split(sep).join('/')}:${copy.line}` }));
+    const online = () => [...(worker?.raw || []), ...parts.scripts.map((part) => file(part.url, part.text))].flatMap(({ name, text }) => copiesIn(text).map((copy) => ({ ...copy, where: `${name}, line ${copy.line}` })));
+    checkCopies([...(options.source ? inFolder(options.source) : []), ...(live ? online() : inFolder(target))]);
     const count = (level) => found.filter((item) => item.level === level).length;
     const result = { target, checked: new Date().toISOString(), score: rate(count('error')), errors: count('error'), warnings: count('warning'), tips: count('tip'), findings: found };
     print(result);

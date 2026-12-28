@@ -1,3 +1,4 @@
+/*! pwa-skills: pwa-app-features/share-target-sw.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Receives files shared to the installed app. Add it to your service worker BEFORE the general fetch event.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
