@@ -4,7 +4,7 @@ description: Turns an existing website or web app into an installable PWA with a
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: start
 ---
 

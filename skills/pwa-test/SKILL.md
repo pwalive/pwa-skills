@@ -4,7 +4,7 @@ description: Tests a PWA in a real browser, offline, after an update, on install
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: quality
 ---
 
@@ -13,11 +13,13 @@ metadata:
 ## 1. Does it work offline? Find out in a minute
 
 ```bash
-node scripts/offline-check.mjs https://example.com/ --visit about,help/faq
+node scripts/offline-check.mjs https://example.com/ --visit about,help/faq --private account,orders
 node scripts/offline-check.mjs http://localhost:4173/
 ```
 
 The path starts at this skill's folder. It needs Node 22 and an installed Chrome or Edge, no packages. The script opens the site, waits for the service worker, visits the pages, then cuts **all** connections, also those of the worker. Then it reports which pages still open, and what an unknown address shows.
+
+`--visit` names pages that people need again offline. They must exist, and they must open themselves: the offline page in their place counts as a failure. `--private` names pages that must never be saved on the device. The script has no account, so repeat this part by hand: sign in, open the pages, look into Application > Cache storage.
 
 This is stricter than the "Offline" switch in some tools, which can leave the worker connected.
 

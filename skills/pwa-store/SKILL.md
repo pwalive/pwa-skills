@@ -4,7 +4,7 @@ description: Puts a web app on the PWA Store, the free listing of web apps on pw
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: publish
 ---
 

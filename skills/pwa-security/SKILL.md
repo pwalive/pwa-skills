@@ -4,7 +4,7 @@ description: Protects a PWA against leaked private pages, data that survives sig
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: quality
 ---
 
@@ -20,7 +20,7 @@ Read the worker and list everything it can save. For each address ask: would eve
 - The server sends `Cache-Control: private` (or `no-store`) for them, **and** the worker respects it.
 - An address can look public and still be personal: a home page with a name, a menu with a cart.
 
-Test it: sign in, open private pages, then look into Application > Cache storage. There must be nothing personal.
+Test it: run the `pwa-audit` and `pwa-test` scripts with `--private account,orders`. They have no account, so then sign in, open private pages and look into Application > Cache storage. There must be nothing personal.
 
 ## 2. Sign-out
 

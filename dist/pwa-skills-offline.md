@@ -15,7 +15,7 @@ Instructions for AI assistants that build Progressive Web Apps. Free to use (MIT
 
 # `pwa-offline-data`: Offline Data
 
-_Lets people read and change data without a connection and sends it later, with IndexedDB, an outbox, background sync and conflict rules. Use for offline forms, offline-first apps, sync, local database, lost drafts, duplicate submissions or saving work on a bad connection._
+_Lets people read and change data without a connection and sends it later, with IndexedDB, an outbox, background sync, conflict rules and live connections that come back. Use for offline forms, offline-first apps, sync, local database, lost drafts, duplicate submissions, saving work on a bad connection, or a chat that stops after the phone was locked._
 
 ## Decide with the person first
 
@@ -67,6 +67,25 @@ if ('sync' in registration) await registration.sync.register('outbox').catch(() 
 
 The worker's `sync` event must use the same lock name (`app-outbox`), so that page and worker do not send the same change twice.
 
+## Live connections
+
+For chats, live orders and shared documents. Only the server sends? Use `EventSource`: it comes back by itself and tells the server its last id. Both sides send? Copy `assets/live-connection.js` for the WebSocket. It:
+
+- tries again with longer, random pauses, and at once when the network or the app comes back
+- asks "are you there?" when it is quiet, because a phone often loses a connection without any event
+- asks for everything after the last id, so nothing is missed in a tunnel
+- stops when the server says that the session has ended
+
+The server has three jobs. Do not ship without them:
+
+1. Give every message an id, keep the messages for some time, and first send all of them after the id in the address.
+2. Answer the ping with anything, such as `{"type":"pong"}`.
+3. Accept the connection and close it with code 4401 when the session is over. A refused connection looks like a lost network to the browser, so the app would try forever.
+
+Check the session with the cookie and the `Origin` header, or with a ticket that works once. Never put a lasting token into the address: servers write addresses into their logs.
+
+What must arrive goes through the outbox, not through `send()`. Show "Reconnecting" only after about two seconds, or it flickers on every short gap. Test it: lock a real phone for a minute, and restart the server.
+
 ## Common mistakes
 
 - `await fetch()` inside a database transaction. The transaction closes meanwhile.
@@ -80,6 +99,129 @@ The worker's `sync` event must use the same lock name (`app-outbox`), so that pa
 Ask for lasting storage after the person saved something important: `await navigator.storage.persist()`. It can still answer no. Handle `QuotaExceededError` by removing caches, never by dropping unsent changes.
 
 Guides: [Offline-first data](https://www.pwa.live/learn/offline-first-data/) · [Background sync](https://www.pwa.live/learn/background-sync/) · [Storage limits](https://www.pwa.live/learn/storage-quota-and-eviction/) · Free tool: [Storage inspector](https://www.pwa.live/tools/storage-inspector/)
+
+### pwa-offline-data/assets/live-connection.js
+
+```js
+/*
+ * A WebSocket that comes back by itself, for chats, live orders and shared documents. No packages needed.
+ * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
+ *
+ *   const live = createLiveConnection({
+ *     url: (after) => `wss://example.com/live?after=${after ?? ''}`,   // called for every new connection
+ *     idOf: (message) => message.id,                                  // the server's own number or id
+ *     onMessage: (message) => show(message),
+ *     onState: (state) => { banner.hidden = state === 'open'; },      // 'connecting', 'open', 'waiting', 'ended'
+ *   });
+ *
+ * The server must send everything after the id it gets, then go on live. Without that, messages get lost
+ * in every tunnel. To send something that must arrive, use outbox.js. send() is for "is typing".
+ */
+export function createLiveConnection({
+  url, idOf = () => undefined, onMessage = () => {}, onState = () => {}, protocols,
+  after,                              // the last id that the device has already saved
+  firstPause = 1000, longestPause = 30000,
+  ping = '{"type":"ping"}',           // the server must answer it with anything. null turns the check off
+  quietFor = 25000, answerWithin = 8000,
+  endOn = [1008, 4401, 4403],         // close codes that mean "sign in again": trying again would not help
+}) {
+  let last = after;
+  let socket = null;
+  let tries = 0;
+  let state = '';
+  let ended = false;                  // the server said no, retry() may try again
+  let closed = false;                 // close() was called, this one is over
+  let retry; let quiet; let answer; let steady;
+
+  const tell = (next, detail) => { if (next !== state) { state = next; onState(next, detail); } };
+  const stopTimers = () => [retry, quiet, answer, steady].forEach(clearTimeout);
+
+  /** Forgets a socket at once. A dead one can take minutes to say so by itself. */
+  function drop() {
+    stopTimers();
+    const old = socket;
+    socket = null;
+    if (old) { old.onopen = old.onmessage = old.onclose = null; try { old.close(); } catch { /* it never opened */ } }
+  }
+
+  function later() {
+    drop();
+    if (ended) return;
+    tell('waiting');
+    // Random, so that thousands of devices do not come back in the same second after a restart.
+    const most = Math.min(longestPause, firstPause * 2 ** tries);
+    tries += 1;
+    retry = setTimeout(connect, most / 2 + Math.random() * (most / 2));
+  }
+
+  /** A phone can lose the connection without any event, so ask when it is quiet. */
+  function listenForLife() {
+    clearTimeout(quiet); clearTimeout(answer);
+    if (ping !== null) quiet = setTimeout(ask, quietFor);
+  }
+  function ask() {
+    clearTimeout(quiet); clearTimeout(answer);
+    if (ping === null || socket?.readyState !== WebSocket.OPEN) return;
+    socket.send(ping);
+    answer = setTimeout(later, answerWithin);
+  }
+
+  function connect() {
+    drop();
+    if (ended) return;
+    tell('connecting');
+    let mine;
+    try { mine = new WebSocket(typeof url === 'function' ? url(last) : url, protocols); } catch (error) { ended = true; tell('ended', error); return; }
+    socket = mine;
+    answer = setTimeout(later, answerWithin + 7000);                // a network that swallows everything
+    mine.onopen = () => {
+      steady = setTimeout(() => { tries = 0; }, 5000);              // a server that hangs up at once keeps the long pauses
+      tell('open');
+      listenForLife();
+    };
+    mine.onmessage = ({ data }) => {
+      listenForLife();
+      let message = data;
+      try { message = JSON.parse(data); } catch { /* plain text or binary */ }
+      if (message?.type === 'pong') return;
+      const id = idOf(message);
+      if (id !== undefined && id === last) return;                  // the same one again after a new start
+      onMessage(message);
+      if (id !== undefined) last = id;                              // only after onMessage has taken it
+    };
+    mine.onclose = ({ code, reason }) => {
+      if (endOn.includes(code)) { drop(); ended = true; tell('ended', { code, reason }); } else later();
+    };
+  }
+
+  const now = () => { if (!ended) { tries = 0; connect(); } };
+  const onOnline = () => now();
+  const onVisible = () => { if (document.visibilityState !== 'visible' || ended) return; if (socket?.readyState === WebSocket.OPEN) ask(); else if (state !== 'connecting') now(); };
+  // An open socket keeps the page out of the back/forward cache.
+  const onHide = () => { if (!ended) { drop(); tell('waiting'); } };
+  const onShow = ({ persisted }) => { if (persisted) now(); };
+  addEventListener('online', onOnline);
+  addEventListener('pagehide', onHide);
+  addEventListener('pageshow', onShow);
+  document.addEventListener('visibilitychange', onVisible);
+  connect();
+
+  return {
+    /** True when it left this device. That is no proof that it arrived. */
+    send(message) { if (socket?.readyState !== WebSocket.OPEN) return false; socket.send(typeof message === 'string' ? message : JSON.stringify(message)); return true; },
+    /** For a "Try again" button, and after a new sign-in. */
+    retry() { if (!closed) { ended = false; now(); } },
+    /** For sign-out. Make a new connection for the next person. */
+    close() {
+      closed = ended = true; drop(); tell('ended');
+      removeEventListener('online', onOnline); removeEventListener('pagehide', onHide); removeEventListener('pageshow', onShow);
+      document.removeEventListener('visibilitychange', onVisible);
+    },
+    get state() { return state; },
+    get last() { return last; },
+  };
+}
+```
 
 ### pwa-offline-data/assets/outbox.js
 

@@ -1,10 +1,10 @@
 ---
 name: pwa-audit
-description: Checks a PWA, live or as a finished build, and lists what to fix for manifest, icons, screenshots, service worker, iPhone and security. Use for a PWA audit, review or check before launch, for a replacement of the old Lighthouse PWA score, or as a check in CI.
+description: Checks a PWA, live or as a finished build, and lists what to fix for manifest, icons, screenshots, service worker, iPhone, security and private pages, with a score. Use for a PWA audit, review or check before launch, for a replacement of the old Lighthouse PWA score, or as a check in CI.
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: quality
 ---
 
@@ -16,10 +16,18 @@ Lighthouse has had no PWA category since version 12. This check looks at the fil
 
 ```bash
 node scripts/pwa-audit.mjs https://example.com/     # a live site
-node scripts/pwa-audit.mjs ./dist                   # a finished build
+node scripts/pwa-audit.mjs ./dist --source ./src    # a finished build, with the file and line in the code
+node scripts/pwa-audit.mjs https://example.com/ --private account,orders
 ```
 
-The path starts at this skill's folder. It needs Node 20 and no packages. Options: `--markdown` for a report, `--json` for programs, `--strict` so that warnings fail too. Exit code 1 means errors, 2 means that the check could not run.
+The path starts at this skill's folder. It needs Node 20 and no packages. Exit code 1 means errors, 2 means that the check could not run.
+
+| Option | Use it when |
+|---|---|
+| `--source ./src` | You have the code. Hints then become real findings, and each one names the file and line. Nothing of the code leaves the computer |
+| `--private account,orders` | The app has accounts. Name the pages and the API addresses that belong to one person, without the first slash |
+| `--strict` | Warnings must fail too, in CI |
+| `--markdown`, `--json` | You need a report or the data |
 
 Check only sites that belong to the person or that they may test. The script loads the page, its scripts and pictures, like a normal visit.
 
@@ -27,8 +35,9 @@ Check only sites that belong to the person or that they may test. The script loa
 
 1. Fix every **error** first. They stop the install or break the app.
 2. Go through the **warnings** with the person. Some may be fine for their case. Say which ones you leave and why.
-3. For **skipped** checks, run it again on the live site.
-4. Run it again after the fixes, and show the new result.
+3. **Tips** are hints from the code. Open the place that is named and decide yourself. Do not change code only to make a tip go away.
+4. For **skipped** checks, run it again on the live site.
+5. Run it again after the fixes, and show the new result.
 
 | Area | Skill for the fix |
 |---|---|
@@ -36,7 +45,20 @@ Check only sites that belong to the person or that they may test. The script loa
 | Icons | `pwa-icons` |
 | Service worker | `pwa-service-worker`, `pwa-updates` |
 | iPhone | `pwa-ios` |
-| Security | `pwa-security` |
+| Security, Private pages | `pwa-security` |
+| App | `pwa-install-prompt`, `pwa-updates`, `pwa-app-features` |
+
+## The score
+
+0 to 100, in total and for each area. It counts only what the script can prove and what applies to this site. Tips and skipped checks do not change it. With an error it never goes above 70.
+
+It is a way to compare before and after, not a goal. Never add a feature that the app does not need, only for points.
+
+## Private pages
+
+With `--private` the script opens the pages like a visitor without an account. "Opens without a sign-in" is an error: fix it on the server, not in the page. When the server sends the same empty app for every address, check the address that sends the data.
+
+It has no account, so it cannot see what a signed-in person gets. Look at one signed-in answer by hand: it needs `Cache-Control: private, no-store`. Then use `pwa-test` with `--private` to see whether the app saves such a page on the device.
 
 ## What it cannot see
 
@@ -51,9 +73,9 @@ Never report "the PWA is fine" from this script alone.
 ## Report
 
 ```markdown
-## PWA Check: example.com, 27 December 2026
-Result: 2 errors, 3 warnings
-1. [Error] What is wrong. Who notices it. How to fix it.
+## PWA Check: example.com, 28 December 2026
+Result: 70 of 100, 1 error, 3 warnings
+1. [Error] What is wrong, with the file and line. Who notices it. How to fix it.
 Not checked: offline use, real devices
 ```
 
@@ -64,6 +86,7 @@ Not checked: offline use, real devices
 - uses: pwalive/pwa-skills@v1
   with:
     target: ./dist
+    source: ./src       # optional, for the file and line
 ```
 
 Second opinion in the browser: [PWA checker](https://www.pwa.live/tools/pwa-checker/) · [Security scanner](https://www.pwa.live/tools/pwa-security-scanner/) · Guide: [PWA checklist](https://www.pwa.live/learn/pwa-checklist/)

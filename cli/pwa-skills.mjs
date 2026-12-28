@@ -17,8 +17,10 @@ const HELP = `PWA Skills ${json('package.json').version}
   pwa-skills agents                        the AI tools it knows, and their folders
   pwa-skills export --out pwa-skills.md    one file for any AI chat
 
-  pwa-skills audit https://example.com/    check a site or a build folder
+  pwa-skills audit https://example.com/    check a site or a build folder, with a score
+  pwa-skills audit ./dist --source ./src   name the file and line in the code
   pwa-skills offline https://example.com/  test in a real browser what works offline
+  Both take --private account,orders for pages that belong to one person.
   pwa-skills icons logo.svg --background "#1d4ed8" --out public/icons
 
 Options for add and remove:

@@ -4,7 +4,7 @@ description: Measures what a PWA brings, such as installs, starts from the icon,
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: publish
 ---
 

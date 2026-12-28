@@ -651,7 +651,7 @@ Guides: [Manifest](https://www.pwa.live/learn/web-app-manifest/) · [id, scope a
 
 # `pwa-offline-data`: Offline Data
 
-_Lets people read and change data without a connection and sends it later, with IndexedDB, an outbox, background sync and conflict rules. Use for offline forms, offline-first apps, sync, local database, lost drafts, duplicate submissions or saving work on a bad connection._
+_Lets people read and change data without a connection and sends it later, with IndexedDB, an outbox, background sync, conflict rules and live connections that come back. Use for offline forms, offline-first apps, sync, local database, lost drafts, duplicate submissions, saving work on a bad connection, or a chat that stops after the phone was locked._
 
 ## Decide with the person first
 
@@ -703,6 +703,25 @@ if ('sync' in registration) await registration.sync.register('outbox').catch(() 
 
 The worker's `sync` event must use the same lock name (`app-outbox`), so that page and worker do not send the same change twice.
 
+## Live connections
+
+For chats, live orders and shared documents. Only the server sends? Use `EventSource`: it comes back by itself and tells the server its last id. Both sides send? Copy `assets/live-connection.js` for the WebSocket. It:
+
+- tries again with longer, random pauses, and at once when the network or the app comes back
+- asks "are you there?" when it is quiet, because a phone often loses a connection without any event
+- asks for everything after the last id, so nothing is missed in a tunnel
+- stops when the server says that the session has ended
+
+The server has three jobs. Do not ship without them:
+
+1. Give every message an id, keep the messages for some time, and first send all of them after the id in the address.
+2. Answer the ping with anything, such as `{"type":"pong"}`.
+3. Accept the connection and close it with code 4401 when the session is over. A refused connection looks like a lost network to the browser, so the app would try forever.
+
+Check the session with the cookie and the `Origin` header, or with a ticket that works once. Never put a lasting token into the address: servers write addresses into their logs.
+
+What must arrive goes through the outbox, not through `send()`. Show "Reconnecting" only after about two seconds, or it flickers on every short gap. Test it: lock a real phone for a minute, and restart the server.
+
 ## Common mistakes
 
 - `await fetch()` inside a database transaction. The transaction closes meanwhile.
@@ -716,6 +735,129 @@ The worker's `sync` event must use the same lock name (`app-outbox`), so that pa
 Ask for lasting storage after the person saved something important: `await navigator.storage.persist()`. It can still answer no. Handle `QuotaExceededError` by removing caches, never by dropping unsent changes.
 
 Guides: [Offline-first data](https://www.pwa.live/learn/offline-first-data/) · [Background sync](https://www.pwa.live/learn/background-sync/) · [Storage limits](https://www.pwa.live/learn/storage-quota-and-eviction/) · Free tool: [Storage inspector](https://www.pwa.live/tools/storage-inspector/)
+
+### pwa-offline-data/assets/live-connection.js
+
+```js
+/*
+ * A WebSocket that comes back by itself, for chats, live orders and shared documents. No packages needed.
+ * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
+ *
+ *   const live = createLiveConnection({
+ *     url: (after) => `wss://example.com/live?after=${after ?? ''}`,   // called for every new connection
+ *     idOf: (message) => message.id,                                  // the server's own number or id
+ *     onMessage: (message) => show(message),
+ *     onState: (state) => { banner.hidden = state === 'open'; },      // 'connecting', 'open', 'waiting', 'ended'
+ *   });
+ *
+ * The server must send everything after the id it gets, then go on live. Without that, messages get lost
+ * in every tunnel. To send something that must arrive, use outbox.js. send() is for "is typing".
+ */
+export function createLiveConnection({
+  url, idOf = () => undefined, onMessage = () => {}, onState = () => {}, protocols,
+  after,                              // the last id that the device has already saved
+  firstPause = 1000, longestPause = 30000,
+  ping = '{"type":"ping"}',           // the server must answer it with anything. null turns the check off
+  quietFor = 25000, answerWithin = 8000,
+  endOn = [1008, 4401, 4403],         // close codes that mean "sign in again": trying again would not help
+}) {
+  let last = after;
+  let socket = null;
+  let tries = 0;
+  let state = '';
+  let ended = false;                  // the server said no, retry() may try again
+  let closed = false;                 // close() was called, this one is over
+  let retry; let quiet; let answer; let steady;
+
+  const tell = (next, detail) => { if (next !== state) { state = next; onState(next, detail); } };
+  const stopTimers = () => [retry, quiet, answer, steady].forEach(clearTimeout);
+
+  /** Forgets a socket at once. A dead one can take minutes to say so by itself. */
+  function drop() {
+    stopTimers();
+    const old = socket;
+    socket = null;
+    if (old) { old.onopen = old.onmessage = old.onclose = null; try { old.close(); } catch { /* it never opened */ } }
+  }
+
+  function later() {
+    drop();
+    if (ended) return;
+    tell('waiting');
+    // Random, so that thousands of devices do not come back in the same second after a restart.
+    const most = Math.min(longestPause, firstPause * 2 ** tries);
+    tries += 1;
+    retry = setTimeout(connect, most / 2 + Math.random() * (most / 2));
+  }
+
+  /** A phone can lose the connection without any event, so ask when it is quiet. */
+  function listenForLife() {
+    clearTimeout(quiet); clearTimeout(answer);
+    if (ping !== null) quiet = setTimeout(ask, quietFor);
+  }
+  function ask() {
+    clearTimeout(quiet); clearTimeout(answer);
+    if (ping === null || socket?.readyState !== WebSocket.OPEN) return;
+    socket.send(ping);
+    answer = setTimeout(later, answerWithin);
+  }
+
+  function connect() {
+    drop();
+    if (ended) return;
+    tell('connecting');
+    let mine;
+    try { mine = new WebSocket(typeof url === 'function' ? url(last) : url, protocols); } catch (error) { ended = true; tell('ended', error); return; }
+    socket = mine;
+    answer = setTimeout(later, answerWithin + 7000);                // a network that swallows everything
+    mine.onopen = () => {
+      steady = setTimeout(() => { tries = 0; }, 5000);              // a server that hangs up at once keeps the long pauses
+      tell('open');
+      listenForLife();
+    };
+    mine.onmessage = ({ data }) => {
+      listenForLife();
+      let message = data;
+      try { message = JSON.parse(data); } catch { /* plain text or binary */ }
+      if (message?.type === 'pong') return;
+      const id = idOf(message);
+      if (id !== undefined && id === last) return;                  // the same one again after a new start
+      onMessage(message);
+      if (id !== undefined) last = id;                              // only after onMessage has taken it
+    };
+    mine.onclose = ({ code, reason }) => {
+      if (endOn.includes(code)) { drop(); ended = true; tell('ended', { code, reason }); } else later();
+    };
+  }
+
+  const now = () => { if (!ended) { tries = 0; connect(); } };
+  const onOnline = () => now();
+  const onVisible = () => { if (document.visibilityState !== 'visible' || ended) return; if (socket?.readyState === WebSocket.OPEN) ask(); else if (state !== 'connecting') now(); };
+  // An open socket keeps the page out of the back/forward cache.
+  const onHide = () => { if (!ended) { drop(); tell('waiting'); } };
+  const onShow = ({ persisted }) => { if (persisted) now(); };
+  addEventListener('online', onOnline);
+  addEventListener('pagehide', onHide);
+  addEventListener('pageshow', onShow);
+  document.addEventListener('visibilitychange', onVisible);
+  connect();
+
+  return {
+    /** True when it left this device. That is no proof that it arrived. */
+    send(message) { if (socket?.readyState !== WebSocket.OPEN) return false; socket.send(typeof message === 'string' ? message : JSON.stringify(message)); return true; },
+    /** For a "Try again" button, and after a new sign-in. */
+    retry() { if (!closed) { ended = false; now(); } },
+    /** For sign-out. Make a new connection for the next person. */
+    close() {
+      closed = ended = true; drop(); tell('ended');
+      removeEventListener('online', onOnline); removeEventListener('pagehide', onHide); removeEventListener('pageshow', onShow);
+      document.removeEventListener('visibilitychange', onVisible);
+    },
+    get state() { return state; },
+    get last() { return last; },
+  };
+}
+```
 
 ### pwa-offline-data/assets/outbox.js
 
@@ -1531,7 +1673,7 @@ Guides: [Display modes](https://www.pwa.live/learn/display-modes/) · [Offline p
 
 # `pwa-audit`: PWA Audit
 
-_Checks a PWA, live or as a finished build, and lists what to fix for manifest, icons, screenshots, service worker, iPhone and security. Use for a PWA audit, review or check before launch, for a replacement of the old Lighthouse PWA score, or as a check in CI._
+_Checks a PWA, live or as a finished build, and lists what to fix for manifest, icons, screenshots, service worker, iPhone, security and private pages, with a score. Use for a PWA audit, review or check before launch, for a replacement of the old Lighthouse PWA score, or as a check in CI._
 
 Lighthouse has had no PWA category since version 12. This check looks at the files and headers directly.
 
@@ -1539,10 +1681,18 @@ Lighthouse has had no PWA category since version 12. This check looks at the fil
 
 ```bash
 node scripts/pwa-audit.mjs https://example.com/     # a live site
-node scripts/pwa-audit.mjs ./dist                   # a finished build
+node scripts/pwa-audit.mjs ./dist --source ./src    # a finished build, with the file and line in the code
+node scripts/pwa-audit.mjs https://example.com/ --private account,orders
 ```
 
-The path starts at this skill's folder. It needs Node 20 and no packages. Options: `--markdown` for a report, `--json` for programs, `--strict` so that warnings fail too. Exit code 1 means errors, 2 means that the check could not run.
+The path starts at this skill's folder. It needs Node 20 and no packages. Exit code 1 means errors, 2 means that the check could not run.
+
+| Option | Use it when |
+|---|---|
+| `--source ./src` | You have the code. Hints then become real findings, and each one names the file and line. Nothing of the code leaves the computer |
+| `--private account,orders` | The app has accounts. Name the pages and the API addresses that belong to one person, without the first slash |
+| `--strict` | Warnings must fail too, in CI |
+| `--markdown`, `--json` | You need a report or the data |
 
 Check only sites that belong to the person or that they may test. The script loads the page, its scripts and pictures, like a normal visit.
 
@@ -1550,8 +1700,9 @@ Check only sites that belong to the person or that they may test. The script loa
 
 1. Fix every **error** first. They stop the install or break the app.
 2. Go through the **warnings** with the person. Some may be fine for their case. Say which ones you leave and why.
-3. For **skipped** checks, run it again on the live site.
-4. Run it again after the fixes, and show the new result.
+3. **Tips** are hints from the code. Open the place that is named and decide yourself. Do not change code only to make a tip go away.
+4. For **skipped** checks, run it again on the live site.
+5. Run it again after the fixes, and show the new result.
 
 | Area | Skill for the fix |
 |---|---|
@@ -1559,7 +1710,20 @@ Check only sites that belong to the person or that they may test. The script loa
 | Icons | `pwa-icons` |
 | Service worker | `pwa-service-worker`, `pwa-updates` |
 | iPhone | `pwa-ios` |
-| Security | `pwa-security` |
+| Security, Private pages | `pwa-security` |
+| App | `pwa-install-prompt`, `pwa-updates`, `pwa-app-features` |
+
+## The score
+
+0 to 100, in total and for each area. It counts only what the script can prove and what applies to this site. Tips and skipped checks do not change it. With an error it never goes above 70.
+
+It is a way to compare before and after, not a goal. Never add a feature that the app does not need, only for points.
+
+## Private pages
+
+With `--private` the script opens the pages like a visitor without an account. "Opens without a sign-in" is an error: fix it on the server, not in the page. When the server sends the same empty app for every address, check the address that sends the data.
+
+It has no account, so it cannot see what a signed-in person gets. Look at one signed-in answer by hand: it needs `Cache-Control: private, no-store`. Then use `pwa-test` with `--private` to see whether the app saves such a page on the device.
 
 ## What it cannot see
 
@@ -1574,9 +1738,9 @@ Never report "the PWA is fine" from this script alone.
 ## Report
 
 ```markdown
-## PWA Check: example.com, 27 December 2026
-Result: 2 errors, 3 warnings
-1. [Error] What is wrong. Who notices it. How to fix it.
+## PWA Check: example.com, 28 December 2026
+Result: 70 of 100, 1 error, 3 warnings
+1. [Error] What is wrong, with the file and line. Who notices it. How to fix it.
 Not checked: offline use, real devices
 ```
 
@@ -1587,6 +1751,7 @@ Not checked: offline use, real devices
 - uses: pwalive/pwa-skills@v1
   with:
     target: ./dist
+    source: ./src       # optional, for the file and line
 ```
 
 Second opinion in the browser: [PWA checker](https://www.pwa.live/tools/pwa-checker/) · [Security scanner](https://www.pwa.live/tools/pwa-security-scanner/) · Guide: [PWA checklist](https://www.pwa.live/learn/pwa-checklist/)
@@ -1709,7 +1874,7 @@ Read the worker and list everything it can save. For each address ask: would eve
 - The server sends `Cache-Control: private` (or `no-store`) for them, **and** the worker respects it.
 - An address can look public and still be personal: a home page with a name, a menu with a cart.
 
-Test it: sign in, open private pages, then look into Application > Cache storage. There must be nothing personal.
+Test it: run the `pwa-audit` and `pwa-test` scripts with `--private account,orders`. They have no account, so then sign in, open private pages and look into Application > Cache storage. There must be nothing personal.
 
 ## 2. Sign-out
 
@@ -1823,11 +1988,13 @@ _Tests a PWA in a real browser, offline, after an update, on install and at sign
 ## 1. Does it work offline? Find out in a minute
 
 ```bash
-node scripts/offline-check.mjs https://example.com/ --visit about,help/faq
+node scripts/offline-check.mjs https://example.com/ --visit about,help/faq --private account,orders
 node scripts/offline-check.mjs http://localhost:4173/
 ```
 
 The path starts at this skill's folder. It needs Node 22 and an installed Chrome or Edge, no packages. The script opens the site, waits for the service worker, visits the pages, then cuts **all** connections, also those of the worker. Then it reports which pages still open, and what an unknown address shows.
+
+`--visit` names pages that people need again offline. They must exist, and they must open themselves: the offline page in their place counts as a failure. `--private` names pages that must never be saved on the device. The script has no account, so repeat this part by hand: sign in, open the pages, look into Application > Cache storage.
 
 This is stricter than the "Offline" switch in some tools, which can leave the worker connected.
 

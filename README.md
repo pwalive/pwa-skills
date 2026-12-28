@@ -29,7 +29,7 @@ The skills come with real tools, not only instructions. Your AI runs them to pro
 
 | Tool | What it does | Needs |
 |---|---|---|
-| `audit` | Reads the page, manifest, every icon, the service worker and the security headers of a live site or a finished build, and says how to fix each problem | Node.js 20 |
+| `audit` | Reads the page, manifest, every icon, the service worker and the security headers of a live site or a finished build. Gives a score, names the file and line, and says how to fix each problem | Node.js 20 |
 | `offline` | Opens the site in your Chrome or Edge, asks the browser if the app can be installed, cuts every connection and shows what still works | Node.js 22, Chrome or Edge |
 | `icons` | Makes the six icon files an app needs from one logo, for Android, iPhone and the browser tab | Node.js 22, Chrome or Edge |
 
@@ -39,34 +39,50 @@ The skills come with real tools, not only instructions. Your AI runs them to pro
 npx github:pwalive/pwa-skills audit https://example.com/
 ```
 
-What it says about a small test site with typical mistakes:
+Or your own build, before it goes online: `audit ./dist --source ./src`. What it says about a small test site with typical mistakes:
 
 ```text
-ERROR Icons: /icon-512.png says 512x512 but is 500x500.
-      Fix: Write the real size, or export the picture again.
+ERROR Service worker: /styles.css does not load (404), so the service worker never installs.
+      Where: dist/sw.js:3
+      Fix: addAll() fails when one address fails. Fix the address or take it off the list.
 WARN  Manifest: id is missing, so changing start_url later creates a second app.
+      Where: dist/manifest.webmanifest
       Fix: Add "id": "/" (the current start_url, so people who installed it keep their app).
-WARN  Icons: There is no maskable icon, so Android puts the logo on a white shape.
-      Fix: Add a 512 x 512 icon with purpose "maskable" and the logo inside the middle 80%.
+WARN  Icons: /icon-512.png says 512x512 but is 500x500.
+      Where: dist/manifest.webmanifest:16
+      Fix: Write the real size, or export the picture again.
 WARN  Service worker: Old caches are never deleted.
+      Where: dist/sw.js:2
       Fix: Delete them in the activate event.
+
+Score: 70 of 100 (Manifest 95, Icons 86, Screenshots 0, Page 100, iPhone 100, Service worker 72). Not counted: Security.
 ```
 
-Shortened: the full answer has every check, with a link to a guide for each problem. Add `--json` or `--markdown` for other programs.
+Shortened: the full answer has every check, with a link to a guide for each problem. The score counts only what the tool can prove, and an error keeps it at 70 or below. Add `--json` or `--markdown` for other programs.
+
+### Check that private pages stay private
+
+```bash
+npx github:pwalive/pwa-skills audit https://example.com/ --private account,orders
+```
+
+It opens these pages without an account. They must ask for a sign-in, and shared caches may not keep them. The offline test takes the same option and looks at what the app has saved on the device.
 
 ### Prove that it works offline
 
 ```bash
-npx github:pwalive/pwa-skills offline https://example.com/
+npx github:pwalive/pwa-skills offline https://example.com/ --visit menu.html
 ```
 
-The same test site, in a real browser with the connection cut:
+The same test site after the error was fixed, in a real browser with the connection cut:
 
 ```text
 PASS  Installable in Chrome
       The browser reports no problem.
 PASS  Offline: /
       Opens as "Little Bakery".
+PASS  Offline: /menu.html
+      Opens as "Menu".
 FAIL  Offline: a page never visited
       Shows the browser's error page. Add an offline page.
 ```
@@ -83,6 +99,7 @@ npx github:pwalive/pwa-skills icons logo.svg --background "#1d4ed8" --out public
 - uses: pwalive/pwa-skills@v1
   with:
     target: ./dist      # a build folder, or a web address
+    source: ./src       # optional: names the file and line in your code
 ```
 
 Prefer the browser? Use the free [PWA checker](https://www.pwa.live/tools/pwa-checker/).
@@ -94,7 +111,7 @@ AI tools write a service worker in seconds. It often works on the first day and 
 These skills give your AI what experienced PWA developers know:
 
 - **It chooses the smallest solution.** Most sites need an icon and an offline page, not a sync engine.
-- **It uses tested code.** The service worker, update message, install button, push and offline storage are ready files, tried in a real Chrome with the server switched off.
+- **It uses tested code.** The service worker, update message, install button, push, offline storage and live connections are ready files, tried in a real Chrome with the server switched off.
 - **It proves the result.** The [audit and the real offline test](#check-any-site-without-an-ai) run on your site. No "should work now".
 - **It knows the browsers.** What works on iPhone, Android, Windows and Mac, and what to do where it does not.
 - **It asks before risky steps**, such as adding packages, changing a live site or deleting data.
@@ -165,7 +182,7 @@ You do not need to know the skill names. Say what you want:
 | "It looks wrong on my iPhone"<br>"How do people install it on an iPad?" | [`pwa-ios`](skills/pwa-ios/SKILL.md) |
 | "The installed app has the wrong name"<br>"It opens the wrong page when I tap the icon" | [`pwa-manifest`](skills/pwa-manifest/SKILL.md) |
 | **Offline and Updates** | |
-| "The form must work in the basement without a signal"<br>"Save it now and send it when the internet is back" | [`pwa-offline-data`](skills/pwa-offline-data/SKILL.md) |
+| "The form must work in the basement without a signal"<br>"Save it now and send it when the internet is back"<br>"The chat stops after the phone was locked" | [`pwa-offline-data`](skills/pwa-offline-data/SKILL.md) |
 | "The site is blank for returning visitors, help!"<br>"Remove the old service worker for good" | [`pwa-rescue`](skills/pwa-rescue/SKILL.md) |
 | "Show a proper page when people are offline"<br>"Which files should be cached?" | [`pwa-service-worker`](skills/pwa-service-worker/SKILL.md) |
 | "Users still see last week's version"<br>"Tell people when there is a new version" | [`pwa-updates`](skills/pwa-updates/SKILL.md) |
@@ -174,7 +191,7 @@ You do not need to know the skill names. Say what you want:
 | "Send a notification when an order ships"<br>"Notifications do not arrive on iPhone" | [`pwa-push`](skills/pwa-push/SKILL.md) |
 | **Quality** | |
 | "Can people use the app with a screen reader?" | [`pwa-accessibility`](skills/pwa-accessibility/SKILL.md) |
-| "Check my site and list what is missing for a PWA" | [`pwa-audit`](skills/pwa-audit/SKILL.md) |
+| "Check my site and list what is missing for a PWA"<br>"Can someone open my customers' pages without signing in?" | [`pwa-audit`](skills/pwa-audit/SKILL.md) |
 | "Why is there no install button?"<br>"It works on my computer but not on the live site" | [`pwa-debug`](skills/pwa-debug/SKILL.md) |
 | "The app starts slowly from the icon" | [`pwa-performance`](skills/pwa-performance/SKILL.md) |
 | "Two people share a computer. Is anything left after signing out?" | [`pwa-security`](skills/pwa-security/SKILL.md) |
@@ -230,7 +247,7 @@ Service worker, offline data, new versions, emergency repair.
 
 | Skill | What it does |
 |---|---|
-| [`pwa-offline-data`](skills/pwa-offline-data/SKILL.md) | Lets people read and change data without a connection and sends it later, with IndexedDB, an outbox, background sync and conflict rules |
+| [`pwa-offline-data`](skills/pwa-offline-data/SKILL.md) | Lets people read and change data without a connection and sends it later, with IndexedDB, an outbox, background sync, conflict rules and live connections that come back |
 | [`pwa-rescue`](skills/pwa-rescue/SKILL.md) | Repairs a live site that a broken or forgotten service worker keeps old, blank or stuck, and removes a service worker for good |
 | [`pwa-service-worker`](skills/pwa-service-worker/SKILL.md) | Adds a safe service worker with an offline page and picks the right caching strategy for pages, files, images and API answers |
 | [`pwa-updates`](skills/pwa-updates/SKILL.md) | Delivers new versions of a PWA safely, with a new version message, no lost work and no broken old tabs |
@@ -251,7 +268,7 @@ Audit, tests, debugging, security, speed, accessibility.
 | Skill | What it does |
 |---|---|
 | [`pwa-accessibility`](skills/pwa-accessibility/SKILL.md) | Makes the app parts of a PWA usable for everyone, with keyboard, screen reader, zoom, large text and clear offline and update messages |
-| [`pwa-audit`](skills/pwa-audit/SKILL.md) | Checks a PWA, live or as a finished build, and lists what to fix for manifest, icons, screenshots, service worker, iPhone and security |
+| [`pwa-audit`](skills/pwa-audit/SKILL.md) | Checks a PWA, live or as a finished build, and lists what to fix for manifest, icons, screenshots, service worker, iPhone, security and private pages, with a score |
 | [`pwa-debug`](skills/pwa-debug/SKILL.md) | Finds out why a PWA misbehaves, by symptom, such as no install button, not working offline, old content, failed registration, wrong page or blank screen |
 | [`pwa-performance`](skills/pwa-performance/SKILL.md) | Makes a PWA start and react faster, on the first visit and from the icon, without a service worker that slows it down |
 | [`pwa-security`](skills/pwa-security/SKILL.md) | Protects a PWA against leaked private pages, data that survives sign-out, unsafe service workers and weak headers |

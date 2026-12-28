@@ -4,7 +4,7 @@ description: Makes a web app work well on iPhone and iPad, with Add to Home Scre
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: install
 ---
 

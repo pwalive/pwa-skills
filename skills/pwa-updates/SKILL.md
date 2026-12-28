@@ -4,7 +4,7 @@ description: Delivers new versions of a PWA safely, with a new version message, 
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: offline
 ---
 

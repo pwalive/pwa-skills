@@ -4,7 +4,7 @@ description: Helps a finished PWA find its first users, with search basics, a go
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: publish
 ---
 

@@ -1,9 +1,11 @@
 name: PWA Skills Audit
-description: Checks a PWA (manifest, icons, service worker, security headers) and writes a report.
+description: Checks a PWA (manifest, icons, service worker, security headers, private pages) and writes a report with a score.
 author: pwa.live
 branding: { icon: check-circle, color: green }
 inputs:
   target: { description: A build folder or a web address, required: true }
+  source: { description: "The folder with the source code, for the file and line of each problem", default: "" }
+  private: { description: "Pages that must ask for a sign-in, such as account,orders (web address only)", default: "" }
   strict: { description: Fail on warnings too, default: "false" }
 runs:
   using: composite
@@ -12,9 +14,13 @@ runs:
       env:
         TARGET: ${{ inputs.target }}
         STRICT: ${{ inputs.strict }}
+        SOURCE: ${{ inputs.source }}
+        PRIVATE: ${{ inputs.private }}
         SCRIPT: ${{ github.action_path }}/skills/pwa-audit/scripts/pwa-audit.mjs
       run: |
         options=(--markdown); if [ "$STRICT" = "true" ]; then options+=(--strict); fi
+        if [ -n "$SOURCE" ]; then options+=(--source "$SOURCE"); fi
+        if [ -n "$PRIVATE" ]; then options+=(--private "$PRIVATE"); fi
         code=0; node "$SCRIPT" "$TARGET" "${options[@]}" > "$RUNNER_TEMP/pwa-audit.md" || code=$?
         tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/pwa-audit.md"
         exit "$code"

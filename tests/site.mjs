@@ -32,7 +32,7 @@ export function goodFiles() {
     '/offline.html': get('html', read('skills/pwa-service-worker/assets/offline.html')),
     '/sw.js': get('js', sw, { 'Cache-Control': 'no-cache' }),
     '/register.js': get('js', read('skills/pwa-updates/assets/register.js')), '/install.js': get('js', read('skills/pwa-install-prompt/assets/install.js')),
-    '/outbox.js': get('js', read('skills/pwa-offline-data/assets/outbox.js')), '/session.js': get('js', read('skills/pwa-security/assets/session.js')),
+    '/outbox.js': get('js', read('skills/pwa-offline-data/assets/outbox.js')), '/live-connection.js': get('js', read('skills/pwa-offline-data/assets/live-connection.js')), '/session.js': get('js', read('skills/pwa-security/assets/session.js')),
     '/push-client.js': get('js', read('skills/pwa-push/assets/push-client.js')),
     '/manifest.webmanifest': get('manifest', read('skills/pwa-manifest/assets/manifest.webmanifest')),
     '/icons/icon-192.png': get('png', png(192)), '/icons/icon-512.png': get('png', png(512)), '/icons/maskable-512.png': get('png', png(512)), '/icons/badge-96.png': get('png', png(96)),
@@ -55,5 +55,5 @@ export async function start(files = goodFiles(), handle = () => false) {
   await listen(0);
   const { port } = server.address();
   const stop = () => new Promise((ok) => { server.close(ok); server.closeAllConnections(); });
-  return { files, hits, url: `http://127.0.0.1:${port}`, stop, again: () => listen(port) };
+  return { files, hits, server, url: `http://127.0.0.1:${port}`, stop, again: () => listen(port) };
 }

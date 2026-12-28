@@ -1,10 +1,10 @@
 ---
 name: pwa-offline-data
-description: Lets people read and change data without a connection and sends it later, with IndexedDB, an outbox, background sync and conflict rules. Use for offline forms, offline-first apps, sync, local database, lost drafts, duplicate submissions or saving work on a bad connection.
+description: Lets people read and change data without a connection and sends it later, with IndexedDB, an outbox, background sync, conflict rules and live connections that come back. Use for offline forms, offline-first apps, sync, local database, lost drafts, duplicate submissions, saving work on a bad connection, or a chat that stops after the phone was locked.
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: offline
 ---
 
@@ -59,6 +59,25 @@ if ('sync' in registration) await registration.sync.register('outbox').catch(() 
 ```
 
 The worker's `sync` event must use the same lock name (`app-outbox`), so that page and worker do not send the same change twice.
+
+## Live connections
+
+For chats, live orders and shared documents. Only the server sends? Use `EventSource`: it comes back by itself and tells the server its last id. Both sides send? Copy `assets/live-connection.js` for the WebSocket. It:
+
+- tries again with longer, random pauses, and at once when the network or the app comes back
+- asks "are you there?" when it is quiet, because a phone often loses a connection without any event
+- asks for everything after the last id, so nothing is missed in a tunnel
+- stops when the server says that the session has ended
+
+The server has three jobs. Do not ship without them:
+
+1. Give every message an id, keep the messages for some time, and first send all of them after the id in the address.
+2. Answer the ping with anything, such as `{"type":"pong"}`.
+3. Accept the connection and close it with code 4401 when the session is over. A refused connection looks like a lost network to the browser, so the app would try forever.
+
+Check the session with the cookie and the `Origin` header, or with a ticket that works once. Never put a lasting token into the address: servers write addresses into their logs.
+
+What must arrive goes through the outbox, not through `send()`. Show "Reconnecting" only after about two seconds, or it flickers on every short gap. Test it: lock a real phone for a minute, and restart the server.
 
 ## Common mistakes
 

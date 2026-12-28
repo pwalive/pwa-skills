@@ -10,7 +10,7 @@
       "name": "pwa-skills",
       "source": "./",
       "description": "Skills that teach AI coding agents to build installable, offline-ready web apps (PWAs) properly.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "development"
     }
   ]

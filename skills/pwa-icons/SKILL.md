@@ -4,7 +4,7 @@ description: Makes and checks every icon an installable web app needs, including
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: install
 ---
 

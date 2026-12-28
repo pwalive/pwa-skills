@@ -4,7 +4,7 @@ description: Adds app-like features to a PWA, such as sharing, share target, ope
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: engage
 ---
 

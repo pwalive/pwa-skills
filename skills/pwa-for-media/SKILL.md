@@ -4,7 +4,7 @@ description: PWA plan for music, podcast, radio, video and audiobook apps, cover
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: app-types
 ---
 

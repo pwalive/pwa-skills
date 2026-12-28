@@ -2,6 +2,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { launch } from '../skills/pwa-test/scripts/chrome.mjs';
+import { liveServer } from './live-server.mjs';
 import { goodFiles, read, start } from './site.mjs';
 
 let browser;
@@ -177,4 +178,45 @@ test('push: the worker shows a notification for every message', async () => {
   })()`);
   assert.deepEqual(shown, [['Hi', 'There', '/about'], ['New message', 'plain', '/'], ['New message', '', '/'], ['open', `${site.url}/about`]]);
   await page.close(); await site.stop();
+});
+
+const LIVE = `import('/live-connection.js').then(({ createLiveConnection }) => { window.got = []; window.states = []; window.live = createLiveConnection({ url: (after) => 'ws://' + location.host + '/live?after=' + (after ?? ''), idOf: (m) => m.id, onMessage: (m) => got.push(m.id), onState: (s) => states.push(s), ...window.settings }); return 1; })`;
+async function liveSite(settings, onOpen) {
+  const site = await start(); const live = liveServer(site.server, onOpen); const page = await visit(site);
+  await page.run(`window.settings = ${JSON.stringify(settings)}; 1`); await page.run(LIVE);
+  return { site, live, page, async end() { await page.close(); live.open.forEach((one) => one.cut()); await site.stop(); } };
+}
+
+test('live connection: it comes back, misses nothing and shows nothing twice', async () => {
+  const all = [1, 2];
+  const { live, page, end } = await liveSite({ firstPause: 200 }, (one, query) => { for (const id of all.filter((id) => id >= Number(query.get('after') || 0))) one.send({ id }); });
+  await until(() => page.run('got.length === 2'), 'the first messages arrive');
+  live.open.forEach((one) => one.cut()); all.push(3, 4);
+  await until(() => page.run('got.length === 4'), 'the missed messages arrive');
+  await pause(300); assert.deepEqual(await page.run('got'), [1, 2, 3, 4]); assert.deepEqual(live.calls, ['?after=', '?after=2']);
+  assert.deepEqual(await page.run('states'), ['connecting', 'open', 'waiting', 'connecting', 'open']);
+  assert.equal(await page.run(`live.send({ type: 'typing' })`), true); await until(async () => [...live.open][0].got.some((text) => text.includes('typing')), 'a message leaves');
+  await page.run('live.close(), 1'); assert.equal(await page.run(`live.send('x')`), false); await pause(600); assert.equal(live.calls.length, 2, 'closed means closed'); await page.run('live.retry(), 1'); await pause(200); assert.equal(live.calls.length, 2);
+  await end();
+});
+
+test('live connection: it notices a connection that died without a word', async () => {
+  const { live, page, end } = await liveSite({ firstPause: 100, quietFor: 200, answerWithin: 300 }, () => {});
+  await until(() => page.run(`live.state === 'open'`), 'open'); await pause(1500); assert.equal(live.calls.length, 1, 'answers to the ping keep it open');
+  live.quiet = true; await until(async () => live.calls.length > 1, 'it gives up the silent connection'); live.quiet = false;
+  await until(() => page.run(`live.state === 'open'`), 'open again'); await end();
+});
+
+test('live connection: longer pauses while the server hangs up, at once when the network is back', async () => {
+  const { live, page, end } = await liveSite({ firstPause: 200, longestPause: 60000 }, (one) => one.cut());
+  await pause(3500); const tried = live.calls.length; assert.ok(tried >= 4 && tried <= 6, `${tried} tries in 3.5 seconds`);
+  const gaps = live.at.slice(1).map((time, i) => time - live.at[i]); assert.ok(gaps.at(-1) > 2 * gaps[0], gaps.join());
+  const before = live.calls.length; await page.run(`dispatchEvent(new Event('online')), 1`); await until(async () => live.calls.length > before, 'it does not wait for the pause'); await end();
+});
+
+test('live connection: "sign in again" stops it, until the person has signed in', async () => {
+  let code = 4401;
+  const { live, page, end } = await liveSite({ firstPause: 100 }, (one) => { if (code) one.end(code); });
+  await until(() => page.run(`live.state === 'ended'`), 'it stops'); await pause(700); assert.equal(live.calls.length, 1);
+  code = 0; await page.run('live.retry(), 1'); await until(() => page.run(`live.state === 'open'`), 'open after the sign-in'); await end();
 });

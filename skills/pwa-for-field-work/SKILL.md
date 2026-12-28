@@ -4,7 +4,7 @@ description: PWA plan for field work and inspections, such as checklists, delive
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: app-types
 ---
 

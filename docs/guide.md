@@ -59,7 +59,7 @@ These are examples. Use your own words, in your own language.
 
 | You say | Your AI uses |
 |---|---|
-| "The form must work in the basement without a signal"<br>"Save it now and send it when the internet is back" | [`pwa-offline-data`](../skills/pwa-offline-data/SKILL.md) |
+| "The form must work in the basement without a signal"<br>"Save it now and send it when the internet is back"<br>"The chat stops after the phone was locked" | [`pwa-offline-data`](../skills/pwa-offline-data/SKILL.md) |
 | "The site is blank for returning visitors, help!"<br>"Remove the old service worker for good" | [`pwa-rescue`](../skills/pwa-rescue/SKILL.md) |
 | "Show a proper page when people are offline"<br>"Which files should be cached?" | [`pwa-service-worker`](../skills/pwa-service-worker/SKILL.md) |
 | "Users still see last week's version"<br>"Tell people when there is a new version" | [`pwa-updates`](../skills/pwa-updates/SKILL.md) |
@@ -76,7 +76,7 @@ These are examples. Use your own words, in your own language.
 | You say | Your AI uses |
 |---|---|
 | "Can people use the app with a screen reader?" | [`pwa-accessibility`](../skills/pwa-accessibility/SKILL.md) |
-| "Check my site and list what is missing for a PWA" | [`pwa-audit`](../skills/pwa-audit/SKILL.md) |
+| "Check my site and list what is missing for a PWA"<br>"Can someone open my customers' pages without signing in?" | [`pwa-audit`](../skills/pwa-audit/SKILL.md) |
 | "Why is there no install button?"<br>"It works on my computer but not on the live site" | [`pwa-debug`](../skills/pwa-debug/SKILL.md) |
 | "The app starts slowly from the icon" | [`pwa-performance`](../skills/pwa-performance/SKILL.md) |
 | "Two people share a computer. Is anything left after signing out?" | [`pwa-security`](../skills/pwa-security/SKILL.md) |

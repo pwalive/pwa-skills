@@ -4,7 +4,7 @@ description: Adds web push notifications from permission to delivery, with VAPID
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: engage
 ---
 

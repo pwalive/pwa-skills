@@ -1,6 +1,6 @@
 {
   "name": "pwa-skills",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Skills that teach AI coding agents to build installable, offline-ready web apps (PWAs) properly.",
   "homepage": "https://www.pwa.live/projects/pwa-skills/",
   "repository": "https://github.com/pwalive/pwa-skills",
@@ -93,9 +93,10 @@
         {
           "name": "pwa-offline-data",
           "title": "Offline Data",
-          "description": "Lets people read and change data without a connection and sends it later, with IndexedDB, an outbox, background sync and conflict rules. Use for offline forms, offline-first apps, sync, local database, lost drafts, duplicate submissions or saving work on a bad connection.",
+          "description": "Lets people read and change data without a connection and sends it later, with IndexedDB, an outbox, background sync, conflict rules and live connections that come back. Use for offline forms, offline-first apps, sync, local database, lost drafts, duplicate submissions, saving work on a bad connection, or a chat that stops after the phone was locked.",
           "files": [
             "SKILL.md",
+            "assets/live-connection.js",
             "assets/outbox.js"
           ]
         },
@@ -173,7 +174,7 @@
         {
           "name": "pwa-audit",
           "title": "PWA Audit",
-          "description": "Checks a PWA, live or as a finished build, and lists what to fix for manifest, icons, screenshots, service worker, iPhone and security. Use for a PWA audit, review or check before launch, for a replacement of the old Lighthouse PWA score, or as a check in CI.",
+          "description": "Checks a PWA, live or as a finished build, and lists what to fix for manifest, icons, screenshots, service worker, iPhone, security and private pages, with a score. Use for a PWA audit, review or check before launch, for a replacement of the old Lighthouse PWA score, or as a check in CI.",
           "files": [
             "SKILL.md",
             "scripts/pwa-audit.mjs"

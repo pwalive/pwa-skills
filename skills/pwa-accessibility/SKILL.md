@@ -4,7 +4,7 @@ description: Makes the app parts of a PWA usable for everyone, with keyboard, sc
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: quality
 ---
 

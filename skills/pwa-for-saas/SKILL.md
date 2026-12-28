@@ -4,7 +4,7 @@ description: PWA plan for SaaS products, dashboards, CRMs, admin panels and inte
 license: MIT
 metadata:
   author: pwa.live
-  version: "1.0.0"
+  version: "1.1.0"
   category: app-types
 ---
 
