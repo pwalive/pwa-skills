@@ -4,6 +4,15 @@
 
 Install with `npx skills add pwalive/pwa-skills`. One file with everything: https://github.com/pwalive/pwa-skills/blob/main/dist/pwa-skills.md
 
+## Tools
+
+The skills include scripts that an AI, a person or a CI job can run. They need no packages.
+
+- [audit](https://github.com/pwalive/pwa-skills/blob/main/skills/pwa-audit/scripts/pwa-audit.mjs): `npx github:pwalive/pwa-skills audit https://example.com/` checks the page, manifest, real icon sizes, service worker and security headers of a live site or a build folder, with a fix for each problem. Also a GitHub Action.
+- [offline](https://github.com/pwalive/pwa-skills/blob/main/skills/pwa-test/scripts/offline-check.mjs): `npx github:pwalive/pwa-skills offline https://example.com/` opens the site in a real Chrome, asks it if the app can be installed, cuts the connection and tests what still opens.
+- [icons](https://github.com/pwalive/pwa-skills/blob/main/skills/pwa-icons/scripts/make-icons.mjs): `npx github:pwalive/pwa-skills icons logo.svg` makes all app icons from one logo, also the maskable ones.
+- [make-keys](https://github.com/pwalive/pwa-skills/blob/main/skills/pwa-push/scripts/make-keys.mjs): makes the VAPID keys for push messages on your own computer.
+
 ## Start Here
 
 - [Plan a PWA](https://raw.githubusercontent.com/pwalive/pwa-skills/main/skills/pwa-start/SKILL.md): Plans any Progressive Web App work and picks the right PWA skill. Use first when someone wants a PWA, an installable or offline web app, an app-like website or a web app on phones, or when it is unclear which PWA topic a question belongs to.

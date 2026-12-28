@@ -21,7 +21,71 @@ Then ask your AI tool, in your own words:
 
 It works in Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Windsurf, Cline, Zed and [dozens more](docs/ai-tools.md), with whatever model you run in them. For ChatGPT, Claude, Gemini and any other chat there is [one file to upload](#use-it-in-any-ai-chat).
 
-[Why](#why) · [Install](#install) · [What you can ask](#what-you-can-ask) · [All skills](#all-skills) · [Check a site](#check-any-site-without-an-ai) · [How it is tested](#how-it-is-tested) · [Questions](#questions)
+[Check a site](#check-any-site-without-an-ai) · [Why](#why) · [Install](#install) · [What you can ask](#what-you-can-ask) · [All skills](#all-skills) · [How it is tested](#how-it-is-tested) · [Questions](#questions)
+
+## Check Any Site, Without an AI
+
+The skills come with real tools, not only instructions. Your AI runs them to prove that its work is right. You can run them too, without an account and without packages to install.
+
+| Tool | What it does | Needs |
+|---|---|---|
+| `audit` | Reads the page, manifest, every icon, the service worker and the security headers of a live site or a finished build, and says how to fix each problem | Node.js 20 |
+| `offline` | Opens the site in your Chrome or Edge, asks the browser if the app can be installed, cuts every connection and shows what still works | Node.js 22, Chrome or Edge |
+| `icons` | Makes the six icon files an app needs from one logo, for Android, iPhone and the browser tab | Node.js 22, Chrome or Edge |
+
+### Find what is wrong
+
+```bash
+npx github:pwalive/pwa-skills audit https://example.com/
+```
+
+What it says about a small test site with typical mistakes:
+
+```text
+ERROR Icons: /icon-512.png says 512x512 but is 500x500.
+      Fix: Write the real size, or export the picture again.
+WARN  Manifest: id is missing, so changing start_url later creates a second app.
+      Fix: Add "id": "/" (the current start_url, so people who installed it keep their app).
+WARN  Icons: There is no maskable icon, so Android puts the logo on a white shape.
+      Fix: Add a 512 x 512 icon with purpose "maskable" and the logo inside the middle 80%.
+WARN  Service worker: Old caches are never deleted.
+      Fix: Delete them in the activate event.
+```
+
+Shortened: the full answer has every check, with a link to a guide for each problem. Add `--json` or `--markdown` for other programs.
+
+### Prove that it works offline
+
+```bash
+npx github:pwalive/pwa-skills offline https://example.com/
+```
+
+The same test site, in a real browser with the connection cut:
+
+```text
+PASS  Installable in Chrome
+      The browser reports no problem.
+PASS  Offline: /
+      Opens as "Little Bakery".
+FAIL  Offline: a page never visited
+      Shows the browser's error page. Add an offline page.
+```
+
+### Make the icons
+
+```bash
+npx github:pwalive/pwa-skills icons logo.svg --background "#1d4ed8" --out public/icons
+```
+
+### In GitHub Actions
+
+```yaml
+- uses: pwalive/pwa-skills@v1
+  with:
+    target: ./dist      # a build folder, or a web address
+```
+
+Prefer the browser? Use the free [PWA checker](https://www.pwa.live/tools/pwa-checker/).
 
 ## Why
 
@@ -31,7 +95,7 @@ These skills give your AI what experienced PWA developers know:
 
 - **It chooses the smallest solution.** Most sites need an icon and an offline page, not a sync engine.
 - **It uses tested code.** The service worker, update message, install button, push and offline storage are ready files, tried in a real Chrome with the server switched off.
-- **It proves the result.** An audit script and a real offline test run on your site. No "should work now".
+- **It proves the result.** The [audit and the real offline test](#check-any-site-without-an-ai) run on your site. No "should work now".
 - **It knows the browsers.** What works on iPhone, Android, Windows and Mac, and what to do where it does not.
 - **It asks before risky steps**, such as adding packages, changing a live site or deleting data.
 
@@ -222,39 +286,6 @@ Shops, content, SaaS, bookings, field work, media, games, learning.
 | [`pwa-for-saas`](skills/pwa-for-saas/SKILL.md) | PWA plan for SaaS products, dashboards, CRMs, admin panels and internal company tools, covering sign-in, roles, teams, updates, desktop install and offline drafts |
 | [`pwa-for-shops`](skills/pwa-for-shops/SKILL.md) | PWA plan for online shops and marketplaces, such as WooCommerce, Shopify, Magento or custom stores, covering cart, checkout, prices, stock, offline catalog and order messages |
 <!-- skills:end -->
-
-## Check Any Site, Without an AI
-
-The scripts inside the skills work alone too. No packages to install.
-
-```bash
-npx github:pwalive/pwa-skills audit https://example.com/
-npx github:pwalive/pwa-skills offline https://example.com/
-npx github:pwalive/pwa-skills icons logo.svg --background "#1d4ed8"
-```
-
-`audit` reads the page, manifest, icons, service worker and headers and tells you what to fix. `offline` opens the site in your Chrome or Edge, cuts every connection and shows what still works:
-
-```text
-PASS  Service worker
-      https://example.com/sw.js looks after https://example.com/
-PASS  Installable in Chrome
-      The browser reports no problem.
-PASS  Offline: /
-      Opens as "Example".
-FAIL  Offline: a page never visited
-      Shows the browser's error page. Add an offline page.
-```
-
-### In GitHub Actions
-
-```yaml
-- uses: pwalive/pwa-skills@v1
-  with:
-    target: ./dist      # a build folder, or a web address
-```
-
-Prefer the browser? Use the free [PWA checker](https://www.pwa.live/tools/pwa-checker/).
 
 ## How It Is Tested
 
