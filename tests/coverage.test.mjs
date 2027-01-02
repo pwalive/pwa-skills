@@ -237,6 +237,7 @@ test('a number alone does not make a program ours', () => {
   assert.deepEqual(linux, [{ pid: 1234, parent: 1, start: new Date(2026, 11, 2, 20, 5, 5).getTime(), command: 'node -e setTimeout' }], 'a program that has ended is not in it');
   const me = programs().find(({ pid }) => pid === process.pid); assert.equal(me.parent, process.ppid); assert.match(me.command, /coverage\.test\.mjs/); assert.ok(Math.abs(me.start - performance.timeOrigin) < 3000, 'the list of this computer can be read');
   assert.equal(programs({ status: 0, stdout: '12 1 - \n' }), null, 'a list that we cannot read is no empty list'); assert.equal(programs({ status: 0, stdout: '12 1 - 1798641235123 other.exe\n' }), null, 'nor one without ourselves');
+  const line = (pid) => `${pid} 1 - 1798641235123 x.exe\n`; assert.equal(programs({ status: 0, stdout: line(process.pid), pid: 12 }), null, 'nor one without the program that makes it'); assert.equal(programs({ status: 0, stdout: line(process.pid) + line(12), pid: 12 }).length, 2);
 });
 
 test('a number that went to another program is not stopped', async () => {
@@ -253,6 +254,12 @@ test('what the runner cannot look at does not count as clean', async () => {
   const blind = await go({ env: { PATH: temp } }); assert.equal(blind.status, 1, blind.text); assert.match(blind.text, /could not list the programs/); assert.ok(!CLEAN.test(blind.text), blind.text);
   const deaf = extra("test('one', () => {});\n"); deaf.write('scripts/started.cjs', '');
   const { status, text } = await deaf.go(); assert.equal(status, 1, text); assert.match(text, /programs of this run were not written down/); assert.ok(!CLEAN.test(text), text);
+});
+
+test('one list with gaps does not hide a program that a test left', async () => {
+  const gaps = extra(`test('one', () => { ${ORPHAN} });\n`);
+  gaps.change('scripts/programs.mjs', 'return [process.pid, asked]', 'if (!globalThis.gap) { globalThis.gap = true; return list.filter(({ pid }) => pid === process.pid); }\n  return [process.pid, asked]');
+  const { status, text } = await gaps.go(); assert.equal(status, 1, text); assert.match(text, /A test left a program running\. I stopped it: .*60000/); isGone(text);
 });
 
 test('a test that is named in the list must really run', () => {

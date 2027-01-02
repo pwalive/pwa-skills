@@ -53,12 +53,14 @@ if (late) missing.push(`The tests did not end within ${minutes} minutes. One of 
 const short = ({ command }) => `${command.length > 300 ? '...' : ''}${command.slice(-300)}`;
 const stopped = [];                                                                          // what we stopped, and when. What it had just started may not have written its own note yet
 let notes; let all; let left; let others;                                                     // the programs of this run, and those that only name its folder
-function look() {
+function once() {
   all = programs(); for (let i = 0; !all && i < 3; i += 1) all = programs();                 // a busy computer does not always answer
   notes = [...lines(join(dir, 'started.txt')), ...stopped.filter(({ pid, from }) => !(all ?? []).some((item) => item.pid === pid && item.start !== from))];
   left = ours(all ?? [], notes, basename(dir)).filter(({ pid }) => pid !== process.pid);
   others = (all ?? []).filter((item) => item.command.includes(basename(dir)) && !left.includes(item));
 }
+/** A busy computer can give a list with gaps. So a list that names nothing counts only when a second one says the same. */
+function look() { once(); if (all && !left.length && !others.length) once(); }
 look();
 for (let i = 0; (left.length || others.length) && !late && !cancelled && i < 5; i += 1) { await pause(1000); look(); }     // a browser needs a moment to end
 if (!all) missing.push(`I could not list the programs of this computer (${windows ? 'powershell' : 'ps'} did not answer), so I cannot say if a test left one running.`);

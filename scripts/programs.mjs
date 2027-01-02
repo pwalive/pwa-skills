@@ -11,12 +11,12 @@ const ms = (date) => `$t = ${date}.ToUniversalTime().Ticks - 621355968000000000;
 const powershell = (command) => spawnSync('powershell', ['-NoProfile', '-Command', command], { encoding: 'utf8', maxBuffer: 2 ** 26 });
 
 const ask = () => (windows
-  ? powershell(`Get-CimInstance Win32_Process | Where-Object CreationDate | ForEach-Object { ${ms('$_.CreationDate')}; "$($_.ProcessId) $($_.ParentProcessId) - $ms $($_.CommandLine -replace '\\s+', ' ')" }`)
+  ? powershell(`$ErrorActionPreference = 'Stop'; Get-CimInstance Win32_Process | Where-Object CreationDate | ForEach-Object { ${ms('$_.CreationDate')}; "$($_.ProcessId) $($_.ParentProcessId) - $ms $($_.CommandLine -replace '\\s+', ' ')" }`)
   : spawnSync('ps', ['-axww', '-o', 'pid=,ppid=,stat=,lstart=,args='], { encoding: 'utf8', maxBuffer: 2 ** 26, env: { ...process.env, LC_ALL: 'C' } }));
 /** Every program: its number, the number of its parent, its start in milliseconds and its command. null: this computer gave no list, or one that we cannot read. */
-export function programs({ status, stdout } = ask()) {
+export function programs({ status, stdout, pid: asked = process.pid } = ask()) {
   const list = status === 0 && stdout ? read(stdout) : [];
-  return list.some(({ pid }) => pid === process.pid) ? list : null;                        // we are running, so a list without us is wrong
+  return [process.pid, asked].every((number) => list.some(({ pid }) => pid === number)) ? list : null;     // we are running, and so is the program that makes the list. Without one of us it is wrong or cut short
 }
 /** The start is a number on Windows, and "Wed Dec 30 20:05:05 2026" from "ps". A program with the state Z has ended and only waits for its parent. */
 export const read = (text) => text.split('\n').map((line) => /^\s*(\d+)\s+(\d+)\s+(\S+)\s+(\d{12,}|\w+\s+\w+\s+\d+\s+[\d:]+\s+\d+)(?:\s+(.*))?$/.exec(line.trimEnd()))
