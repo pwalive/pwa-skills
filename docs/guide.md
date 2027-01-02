@@ -80,7 +80,7 @@ These are examples. Use your own words, in your own language.
 | "Why is there no install button?"<br>"It works on my computer but not on the live site" | [`pwa-debug`](../skills/pwa-debug/SKILL.md) |
 | "The app starts slowly from the icon" | [`pwa-performance`](../skills/pwa-performance/SKILL.md) |
 | "Two people share a computer. Is anything left after signing out?" | [`pwa-security`](../skills/pwa-security/SKILL.md) |
-| "Prove that it works offline"<br>"Add tests for the install and the update" | [`pwa-test`](../skills/pwa-test/SKILL.md) |
+| "Prove that it works offline"<br>"Add offline tests to our project" | [`pwa-test`](../skills/pwa-test/SKILL.md) |
 
 ### Publish
 
@@ -116,7 +116,8 @@ These are examples. Use your own words, in your own language.
 | Company tool | "Two people use the same computer. Is anything left after signing out?" |
 | Game | "Keep the save game when the phone closes the app." |
 | Course | "Learners should finish a lesson in flight mode." |
-| Nothing works | "Returning visitors see a blank page, new visitors do not. Fix the live site first, explain later." |
+| Nothing works | "Returning visitors see a blank page, new visitors do not. Prepare the repair and show it to me before it goes live." |
+| Only an opinion | "Study this repo, read-only, and tell me where it can improve." |
 | Before launch | "Check everything a PWA needs and list what is missing, worst first." |
 | After launch | "How do I find out how many people use the installed app?" |
 
@@ -124,6 +125,7 @@ These are examples. Use your own words, in your own language.
 
 - **The AI does not use the skills.** Start a new chat after installing. Say "use the pwa-start skill". See also [AI tools](ai-tools.md).
 - **It wants to build too much.** Say "only level 2".
+- **It should not change anything.** Say "read-only". Then it reports, and says which tests it left out because they write files.
 - **I see no change on my phone.** An installed app updates later. Close all its windows, or remove and install it again while testing.
 - **A script says it needs Node 22 or Chrome.** Install them, or use the free [online checker](https://www.pwa.live/tools/pwa-checker/).
 - **In a container, Chrome does not start.** Set `PWA_SKILLS_NO_SANDBOX=1`, only in a container you trust.

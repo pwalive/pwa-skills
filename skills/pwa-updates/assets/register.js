@@ -1,4 +1,4 @@
-/*! pwa-skills: pwa-updates/register.js 1.0.0 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
+/*! pwa-skills: pwa-updates/register.js 1.2.1 (keep this line, then "npx github:pwalive/pwa-skills outdated" can compare) */
 /*
  * Registers the service worker and tells people when a new version is ready.
  * From PWA Skills (MIT). https://www.pwa.live/projects/pwa-skills/
@@ -13,12 +13,13 @@ export async function registerServiceWorker({ url = '/sw.js', scope, onUpdate = 
   if (document.readyState !== 'complete') await new Promise((done) => addEventListener('load', done, { once: true }));
 
   let asked = false;
-  let reloading = false;
-  // The first install also changes the controller. Reload only when an older worker was in charge.
+  // The first install also changes the controller, and so does a sign-out with Clear-Site-Data, which takes the worker away.
+  // Reload only when a new worker has replaced an older one. Otherwise the reload would stop the way to the next page.
   let hadController = Boolean(navigator.serviceWorker.controller);
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (hadController && !reloading) { reloading = true; location.reload(); }
-    hadController = true;
+    const hasController = Boolean(navigator.serviceWorker.controller);
+    if (hadController && hasController) location.reload();
+    hadController = hasController;
   });
 
   let registration;
@@ -32,7 +33,8 @@ export async function registerServiceWorker({ url = '/sw.js', scope, onUpdate = 
   const offer = (worker) => {
     if (asked || !navigator.serviceWorker.controller) return;
     asked = true;
-    onUpdate(() => worker.postMessage({ type: 'SKIP_WAITING' }));
+    // It does not wait any more when another tab was first, or when the person said "Cancel" as the browser asked about text that is not sent.
+    onUpdate(() => { if (worker.state !== 'installed') location.reload(); else worker.postMessage({ type: 'SKIP_WAITING' }); });
   };
   const watch = (worker) => {
     if (!worker) return;

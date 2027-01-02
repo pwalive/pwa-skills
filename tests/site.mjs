@@ -25,7 +25,8 @@ const page = (title, extra = '') => `<!doctype html><html lang="en"><head><meta 
 
 export function goodFiles() {
   const get = (type, body, headers = {}) => ({ type: T[type], body, headers });
-  const sw = `${read('skills/pwa-app-features/assets/share-target-sw.js')}\n${read('skills/pwa-service-worker/assets/sw.js')}\n${read('skills/pwa-push/assets/push-sw.js')}`;
+  // The start page of this site is the same for everyone, so it is on the list of the worker, with its script and the address of the app icon.
+  const sw = `${read('skills/pwa-app-features/assets/share-target-sw.js')}\n${read('skills/pwa-service-worker/assets/sw.js').replace('const PUBLIC = [];', "const PUBLIC = ['./', './?source=pwa', 'register.js'];")}\n${read('skills/pwa-push/assets/push-sw.js')}`;
   return new Map(Object.entries({
     '/': get('html', page('Home')), '/about': get('html', page('About')), '/share': get('html', page('Share')),
     '/account/me': get('html', page('Private page of Ana')), '/secret-header': get('html', page('Not for caches'), { 'Cache-Control': 'private' }),
@@ -53,6 +54,7 @@ export async function start(files = goodFiles(), handle = () => false) {
   });
   const listen = (port) => new Promise((ok) => { server.listen(port, '127.0.0.1', ok); });
   await listen(0);
+  server.unref(); // a failed check must not keep the file running
   const { port } = server.address();
   const stop = () => new Promise((ok) => { server.close(ok); server.closeAllConnections(); });
   return { files, hits, server, url: `http://127.0.0.1:${port}`, stop, again: () => listen(port) };

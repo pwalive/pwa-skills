@@ -33,7 +33,7 @@ for (const skill of skills) test(`${skill.name} names only files and skills that
     for (const [, name] of text.matchAll(/`(pwa-[a-z-]+[a-z])`/g)) if (!name.startsWith('pwa-asset')) assert.ok(names.includes(name), `${file} names the skill ${name}`);
     assert.equal((text.match(/^\s*```/gm) || []).length % 2, 0, `${file}: a code block is not closed`);
   }
-  for (const file of skill.files.filter((path) => path !== 'SKILL.md' && !path.endsWith('/chrome.mjs'))) assert.ok(mentioned.has(file), `nothing says when to use ${file}`);
+  for (const file of skill.files.filter((path) => path !== 'SKILL.md' && !/\/(chrome|routes)\.mjs$/.test(path))) assert.ok(mentioned.has(file), `nothing says when to use ${file}`);
 });
 
 test('every skill can be found from pwa-start', () => {
@@ -58,6 +58,7 @@ test('nothing private and no leftovers in any file', () => {
 });
 
 test('the two browser drivers are the same', () => assert.equal(readFileSync(join(ROOT, 'skills/pwa-icons/scripts/chrome.mjs'), 'utf8'), readFileSync(join(ROOT, 'skills/pwa-test/scripts/chrome.mjs'), 'utf8')));
+test('the audit and the offline check read addresses with the same file', () => assert.equal(readFileSync(join(ROOT, 'skills/pwa-audit/scripts/routes.mjs'), 'utf8'), readFileSync(join(ROOT, 'skills/pwa-test/scripts/routes.mjs'), 'utf8')));
 
 test('generated files are up to date and every script can be read', () => {
   const build = spawnSync(process.execPath, [join(ROOT, 'scripts/build.mjs'), '--check'], { encoding: 'utf8' });
@@ -76,4 +77,15 @@ test('numbers in the texts are right', () => {
   const tools = agents.filter(({ id }) => id !== 'universal').length;
   for (const [, number] of readme.matchAll(/(\d+) AI tools\b/gi)) assert.equal(Number(number), tools);
   assert.equal(json('catalog.json').categories.flatMap((category) => category.skills).length, skills.length);
+});
+
+test('the README says how to take the skills out again, and what the offline test really answers', () => {
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8').replace(/\r\n/g, '\n'); assert.match(readme, /^npx github:pwalive\/pwa-skills remove$/m);
+  const [, answer] = /npx github:pwalive\/pwa-skills offline [\s\S]*?```text\n([\s\S]*?)```/.exec(readme); assert.match(answer, /^PASS {2}Service worker\n/); assert.match(answer, /\n\n1 of 5 checks failed\.\n$/);
+  assert.equal(answer.match(/^(PASS|FAIL) {2}/gm).length, 5);
+});
+
+test('an option that a text names is an option of our command or of a script', () => {
+  const code = [join(ROOT, 'cli/pwa-skills.mjs'), ...filesIn(join(ROOT, 'skills')).filter((path) => /[\\/]scripts[\\/][\w-]+\.mjs$/.test(path))].map((path) => readFileSync(path, 'utf8')).join('\n');
+  for (const path of ['README.md', 'CHANGELOG.md', 'llms.txt', 'docs/guide.md', 'docs/ai-tools.md']) for (const [, option] of readFileSync(join(ROOT, path), 'utf8').matchAll(/(?<![\w-])--([a-z][a-z-]*)(?![\w-]|>)/g)) assert.ok(new RegExp(`--${option}(?![\\w-])`).test(code), `${path} names --${option}, which nothing knows`);
 });

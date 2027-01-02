@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "fast": { "files": ["skills.test.mjs", "requests.test.mjs", "exports.test.mjs", "coverage.test.mjs", "audit.test.mjs", "cli.test.mjs", "copies.test.mjs", "routes.test.mjs", "driver.test.mjs"] },
+    "browser": { "files": ["browser.test.mjs", "side-effects.test.mjs"], "timeout": 60000 },
+    "worker": { "files": ["worker.test.mjs"], "minutes": 15 },
+    "offline": { "files": ["scripts.test.mjs", "offline.test.mjs"], "timeout": 2580000, "minutes": 45 },
+    "records": { "files": ["records.test.mjs"], "timeout": 2580000, "minutes": 45 }
+  },
+  "requirements": {
+    "private-pages": { "worker.test.mjs": "accounts in" },
+    "first-offline-start": { "worker.test.mjs": "first start without a connection" },
+    "offline-check": { "offline.test.mjs": "check: no broken page passes", "records.test.mjs": "the same words cannot hide another record", "routes.test.mjs": "only its own content is a pass" },
+    "page-names": { "routes.test.mjs": "the same name gives the same address for every tool", "offline.test.mjs": "check: names belong to the final address" },
+    "request-rule": { "requests.test.mjs": "no sentence deploys, installs, submits", "side-effects.test.mjs": "the offline check cleans up" },
+    "exports": { "exports.test.mjs": "installed, all skills" },
+    "coverage": { "coverage.test.mjs": "every fault is found in a copy" },
+    "installer": { "cli.test.mjs": "a folder that was there before and is the same stays yours" }
+  },
+  "open": {},
+  "skills": {
+    "pwa-start": { "skills.test.mjs": "every skill can be found from pwa-start", "exports.test.mjs": "one file, category start" },
+    "pwa-convert": { "skills.test.mjs": "pwa-convert follows the format", "exports.test.mjs": "installed, pwa-convert alone" },
+    "pwa-frameworks": { "skills.test.mjs": "pwa-frameworks follows the format", "exports.test.mjs": "installed, pwa-frameworks alone" },
+    "pwa-icons": { "scripts.test.mjs": "icons: right sizes" },
+    "pwa-install-prompt": { "browser.test.mjs": "install button: hidden until the browser offers it" },
+    "pwa-ios": { "skills.test.mjs": "pwa-ios follows the format", "exports.test.mjs": "installed, pwa-ios alone" },
+    "pwa-manifest": { "browser.test.mjs": "Chrome finds the app installable", "audit.test.mjs": "a good app has no errors" },
+    "pwa-offline-data": { "browser.test.mjs": "outbox: saved offline, sent once and in order" },
+    "pwa-rescue": { "browser.test.mjs": "rescue: the emergency worker" },
+    "pwa-service-worker": { "browser.test.mjs": "offline: visited page opens", "worker.test.mjs": "neighbors: three apps on one domain" },
+    "pwa-updates": { "browser.test.mjs": "update: the new version waits" },
+    "pwa-app-features": { "browser.test.mjs": "share target: files and text" },
+    "pwa-push": { "browser.test.mjs": "push: the worker shows a notification", "cli.test.mjs": "push keys: real keys" },
+    "pwa-accessibility": { "skills.test.mjs": "pwa-accessibility follows the format", "exports.test.mjs": "installed, pwa-accessibility alone" },
+    "pwa-audit": { "audit.test.mjs": "a build folder, the report and the exit codes", "copies.test.mjs": "a copy: current, old, changed", "side-effects.test.mjs": "the audit writes nothing" },
+    "pwa-debug": { "skills.test.mjs": "pwa-debug follows the format", "exports.test.mjs": "installed, pwa-debug alone" },
+    "pwa-performance": { "skills.test.mjs": "pwa-performance follows the format", "exports.test.mjs": "installed, pwa-performance alone" },
+    "pwa-security": { "browser.test.mjs": "sign-out: a request that was still running" },
+    "pwa-test": { "scripts.test.mjs": "offline check: a good app passes", "side-effects.test.mjs": "the offline check cleans up" },
+    "pwa-analytics": { "skills.test.mjs": "pwa-analytics follows the format", "exports.test.mjs": "installed, pwa-analytics alone" },
+    "pwa-apple-app-store": { "skills.test.mjs": "pwa-apple-app-store follows the format", "exports.test.mjs": "installed, pwa-apple-app-store alone" },
+    "pwa-get-listed": { "skills.test.mjs": "pwa-get-listed follows the format", "exports.test.mjs": "installed, pwa-get-listed alone" },
+    "pwa-google-play": { "skills.test.mjs": "pwa-google-play follows the format", "exports.test.mjs": "installed, pwa-google-play alone" },
+    "pwa-microsoft-store": { "skills.test.mjs": "pwa-microsoft-store follows the format", "exports.test.mjs": "installed, pwa-microsoft-store alone" },
+    "pwa-migrate": { "skills.test.mjs": "pwa-migrate follows the format", "exports.test.mjs": "installed, pwa-migrate alone" },
+    "pwa-store": { "skills.test.mjs": "pwa-store follows the format", "exports.test.mjs": "installed, pwa-store alone" },
+    "pwa-for-bookings": { "skills.test.mjs": "pwa-for-bookings follows the format", "exports.test.mjs": "installed, pwa-for-bookings alone" },
+    "pwa-for-content": { "skills.test.mjs": "pwa-for-content follows the format", "exports.test.mjs": "installed, pwa-for-content alone" },
+    "pwa-for-field-work": { "skills.test.mjs": "pwa-for-field-work follows the format", "exports.test.mjs": "installed, pwa-for-field-work alone" },
+    "pwa-for-games": { "skills.test.mjs": "pwa-for-games follows the format", "exports.test.mjs": "installed, pwa-for-games alone" },
+    "pwa-for-learning": { "skills.test.mjs": "pwa-for-learning follows the format", "exports.test.mjs": "installed, pwa-for-learning alone" },
+    "pwa-for-media": { "skills.test.mjs": "pwa-for-media follows the format", "exports.test.mjs": "installed, pwa-for-media alone" },
+    "pwa-for-saas": { "skills.test.mjs": "pwa-for-saas follows the format", "exports.test.mjs": "installed, pwa-for-saas alone" },
+    "pwa-for-shops": { "skills.test.mjs": "pwa-for-shops follows the format", "exports.test.mjs": "installed, pwa-for-shops alone" }
+  },
+  "pictures": {
+    "pwa-skills-light.png": { "print": "81f5551068563eda", "says": "34 skills, 77 AI tools" },
+    "pwa-skills-dark.png": { "print": "8501d5c07a868e8f", "says": "34 skills, 77 AI tools" },
+    "social-preview.png": { "print": "89df35b38f5204b4", "says": "34 skills, 77 AI tools" }
+  }
+}

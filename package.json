@@ -1,6 +1,6 @@
 {
   "name": "pwa-skills",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Skills that teach AI coding agents to build installable, offline-ready web apps (PWAs) properly.",
   "type": "module",
   "bin": { "pwa-skills": "cli/pwa-skills.mjs" },
@@ -8,9 +8,14 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs --check",
-    "test": "npm run check && npm run test:fast && npm run test:browser",
-    "test:fast": "node --test --test-force-exit tests/skills.test.mjs tests/audit.test.mjs tests/cli.test.mjs tests/copies.test.mjs",
-    "test:browser": "node --test --test-force-exit --test-timeout=60000 tests/browser.test.mjs tests/scripts.test.mjs",
+    "test": "npm run test:core && npm run test:offline && npm run test:records",
+    "test:core": "npm run check && npm run test:fast && npm run test:runtime",
+    "test:fast": "node scripts/test.mjs fast",
+    "test:browser": "npm run test:runtime && npm run test:offline && npm run test:records",
+    "test:runtime": "node scripts/test.mjs browser && node scripts/test.mjs worker",
+    "test:offline": "node scripts/test.mjs offline",
+    "test:records": "node scripts/test.mjs records",
+    "test:playwright": "node --test --test-timeout=1800000 tests/offline.test.mjs",
     "test:links": "node scripts/check-links.mjs"
   },
   "engines": { "node": ">=20" },

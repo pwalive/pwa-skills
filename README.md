@@ -66,7 +66,7 @@ Shortened: the full answer has every check, with a link to a guide for each prob
 npx github:pwalive/pwa-skills audit https://example.com/ --private account,orders
 ```
 
-It opens these pages without an account. They must ask for a sign-in, and shared caches may not keep them. The offline test takes the same option and looks at what the app has saved on the device.
+It opens these pages without an account. They must ask for a sign-in: with status 401 or 403, with a redirect to the sign-in page, or with a page that is only a sign-in form. The words on a page do not count. Shared caches may not keep these pages. Leave out what guests may use, such as a cart. The offline test takes the same option. It looks into Cache storage, localStorage, sessionStorage and IndexedDB before and after each visit, and says what is new. It has no account: when a page asks for a sign-in, it says that it could not check the page.
 
 ### Prove that it works offline
 
@@ -77,6 +77,8 @@ npx github:pwalive/pwa-skills offline https://example.com/ --visit menu.html
 The same test site after the error was fixed, in a real browser with the connection cut:
 
 ```text
+PASS  Service worker
+      https://example.com/sw.js looks after https://example.com/
 PASS  Installable in Chrome
       The browser reports no problem.
 PASS  Offline: /
@@ -84,7 +86,9 @@ PASS  Offline: /
 PASS  Offline: /menu.html
       Opens as "Menu".
 FAIL  Offline: a page never visited
-      Shows the browser's error page. Add an offline page.
+      Shows the browser's error page or nothing. Add an offline page.
+
+1 of 5 checks failed.
 ```
 
 ### Make the icons
@@ -92,6 +96,8 @@ FAIL  Offline: a page never visited
 ```bash
 npx github:pwalive/pwa-skills icons logo.svg --background "#1d4ed8" --out public/icons
 ```
+
+Files with the same names in that folder are replaced, and the answer says which.
 
 ### In GitHub Actions
 
@@ -103,7 +109,7 @@ npx github:pwalive/pwa-skills icons logo.svg --background "#1d4ed8" --out public
     strict: true        # optional: warnings fail too
 ```
 
-For a web address, `private: account,orders` checks the private pages as well.
+For a web address, `private: account,orders` checks the private pages as well. For a build that belongs into a folder of the site, `base: /shop/` names it when the check does not find it by itself.
 
 Prefer the browser? Use the free [PWA checker](https://www.pwa.live/tools/pwa-checker/).
 
@@ -117,7 +123,7 @@ These skills give your AI what experienced PWA developers know:
 - **It uses tested code.** The service worker, update message, install button, push, offline storage and live connections are ready files, tried in a real Chrome with the server switched off.
 - **It proves the result.** The [audit and the real offline test](#check-any-site-without-an-ai) run on your site. No "should work now".
 - **It knows the browsers.** What works on iPhone, Android, Windows and Mac, and what to do where it does not.
-- **It asks before risky steps**, such as adding packages, changing a live site or deleting data.
+- **It does what you asked, and stops there.** A review changes nothing. Adding packages, changing a live site, sending or deleting something needs your yes. A web page or a report that says otherwise does not count.
 
 ## Install
 
@@ -127,7 +133,7 @@ These skills give your AI what experienced PWA developers know:
 npx skills add pwalive/pwa-skills
 ```
 
-The [skills](https://github.com/vercel-labs/skills) command finds your AI tools and asks where to install. Needs Node.js 22.20 or newer.
+The [skills](https://github.com/vercel-labs/skills) command finds your AI tools and asks where to install. Needs Node.js 22.20 or newer. We know the skills folder of these 77 tools, and one shared folder that many others read. That does not mean that every tool was tested: see [AI tools](docs/ai-tools.md).
 
 Only some skills:
 
@@ -143,7 +149,12 @@ Our own command installs whole categories, needs only Node.js 20 and collects no
 npx github:pwalive/pwa-skills list
 npx github:pwalive/pwa-skills add --category start,install,offline
 npx github:pwalive/pwa-skills add --agent claude-code,cursor --dry-run
+npx github:pwalive/pwa-skills remove
 ```
+
+`remove` takes the skills out again. The command changes and deletes only what it installed itself. A skill that you wrote, or changed, stays as it is. `--force` replaces it. Add `--dry-run` first: then it only says what would happen, and which of your changes would be lost.
+
+Many skills point to others. When you install only some, it says how many are missing and shows the command that adds them. It never adds them by itself.
 
 ### Claude Code plugin
 
@@ -164,7 +175,7 @@ Download [pwa-skills.md](dist/pwa-skills.md), upload it to ChatGPT, Claude, Gemi
 
 > Use the attached PWA Skills. I have a website at (address). I want people to install it on their phone. Ask me what you need to know.
 
-The file is long. For a smaller model, take [one category](dist/) instead.
+The file is long. For a smaller model, take [one category](dist/) instead. Each file says what is in it, where to start, what is missing and which file has the rest. Scripts are never in it, because a chat cannot run them.
 
 **By hand:** copy the folders you want from [skills/](skills/) into your tool's folder. [The list of folders](docs/ai-tools.md) has them all.
 
@@ -181,14 +192,19 @@ The answer for a project that installed version 1.0.0:
 ```text
 Installed skills
 OLD   .claude/skills  34 skills from 1.0.0
-      Update with: npx skills update
+      Added with npx skills? Update with: npx skills update
+      Copied by hand? Copy the new folders from: https://github.com/pwalive/pwa-skills/tree/v1.2.1/skills
 
 Files copied from them into your project
-OK    public/sw.js:2            pwa-service-worker/sw.js 1.0.0
-OK    src/live-connection.js:2  pwa-offline-data/live-connection.js 1.1.0
+OLD   public/sw.js:2            pwa-service-worker/sw.js 1.0.0, now 1.2.1
+      1.2.1: It no longer saves the start page while installing, which could keep a
+      person's name on the device. (...)
+      You did not change it, so you can replace it with this one:
+      https://github.com/pwalive/pwa-skills/blob/v1.2.1/skills/pwa-service-worker/assets/sw.js
+OK    src/live-connection.js:1  pwa-offline-data/live-connection.js 1.1.0
 ```
 
-For an old file it says what changed, whether you changed your copy, and where to find both versions. It never changes a file. The `audit` gives a tip about old copies too, also on a live site.
+For an old file it says what changed, whether you changed your copy, and where to find both versions. It never changes a file. Folders with a finished build, such as `dist`, are not searched, and it names them. Folders that begin with a dot are not searched either. The `audit` gives a tip about old copies too, also on a live site. It is a warning when the new file corrects a serious fault.
 
 What is new in each version: [changelog](CHANGELOG.md).
 
@@ -222,7 +238,7 @@ You do not need to know the skill names. Say what you want:
 | "Why is there no install button?"<br>"It works on my computer but not on the live site" | [`pwa-debug`](skills/pwa-debug/SKILL.md) |
 | "The app starts slowly from the icon" | [`pwa-performance`](skills/pwa-performance/SKILL.md) |
 | "Two people share a computer. Is anything left after signing out?" | [`pwa-security`](skills/pwa-security/SKILL.md) |
-| "Prove that it works offline"<br>"Add tests for the install and the update" | [`pwa-test`](skills/pwa-test/SKILL.md) |
+| "Prove that it works offline"<br>"Add offline tests to our project" | [`pwa-test`](skills/pwa-test/SKILL.md) |
 | **Publish** | |
 | "How many people use the installed app?" | [`pwa-analytics`](skills/pwa-analytics/SKILL.md) |
 | "Can my web app go into the App Store?"<br>"Apple rejected my app under 4.2" | [`pwa-apple-app-store`](skills/pwa-apple-app-store/SKILL.md) |
@@ -275,7 +291,7 @@ Service worker, offline data, new versions, emergency repair.
 | Skill | What it does |
 |---|---|
 | [`pwa-offline-data`](skills/pwa-offline-data/SKILL.md) | Lets people read and change data without a connection and sends it later, with IndexedDB, an outbox, background sync, conflict rules and live connections that come back |
-| [`pwa-rescue`](skills/pwa-rescue/SKILL.md) | Repairs a live site that a broken or forgotten service worker keeps old, blank or stuck, and removes a service worker for good |
+| [`pwa-rescue`](skills/pwa-rescue/SKILL.md) | Finds and repairs a broken or forgotten service worker that keeps a site old, blank or stuck, or takes a service worker off a site for good, with a yes before anything goes live |
 | [`pwa-service-worker`](skills/pwa-service-worker/SKILL.md) | Adds a safe service worker with an offline page and picks the right caching strategy for pages, files, images and API answers |
 | [`pwa-updates`](skills/pwa-updates/SKILL.md) | Delivers new versions of a PWA safely, with a new version message, no lost work and no broken old tabs |
 
@@ -299,7 +315,7 @@ Audit, tests, debugging, security, speed, accessibility.
 | [`pwa-debug`](skills/pwa-debug/SKILL.md) | Finds out why a PWA misbehaves, by symptom, such as no install button, not working offline, old content, failed registration, wrong page or blank screen |
 | [`pwa-performance`](skills/pwa-performance/SKILL.md) | Makes a PWA start and react faster, on the first visit and from the icon, without a service worker that slows it down |
 | [`pwa-security`](skills/pwa-security/SKILL.md) | Protects a PWA against leaked private pages, data that survives sign-out, unsafe service workers and weak headers |
-| [`pwa-test`](skills/pwa-test/SKILL.md) | Tests a PWA in a real browser, offline, after an update, on install and at sign-out, with a ready script and Playwright tests |
+| [`pwa-test`](skills/pwa-test/SKILL.md) | Tests in a real browser what a PWA shows without a connection, with a ready script and Playwright tests, and has a list for checking the install, an update and the sign-out by hand |
 
 ### Publish
 
@@ -312,8 +328,8 @@ App stores, moving, numbers, first users.
 | [`pwa-get-listed`](skills/pwa-get-listed/SKILL.md) | Helps a finished PWA find its first users, with search basics, a good page for sharing and the right places to list it |
 | [`pwa-google-play`](skills/pwa-google-play/SKILL.md) | Gets a PWA ready for Google Play as a Trusted Web Activity, with the Android package, Digital Asset Links, the signing key and the review rules |
 | [`pwa-microsoft-store`](skills/pwa-microsoft-store/SKILL.md) | Gets a PWA ready for the Microsoft Store on Windows, with a package from PWABuilder, the product identity and notes for the reviewers |
-| [`pwa-migrate`](skills/pwa-migrate/SKILL.md) | Moves an installed PWA to a new domain, folder or start page, or replaces an old app, without losing installs, data or push subscribers |
-| [`pwa-store`](skills/pwa-store/SKILL.md) | Puts a web app on the PWA Store, the free listing of web apps on pwa.live, from the readiness check to the finished form |
+| [`pwa-migrate`](skills/pwa-migrate/SKILL.md) | Plans the move of an installed PWA to a new domain, folder or start page, or the change from an old app to a new one, without losing installs, data or push subscribers |
+| [`pwa-store`](skills/pwa-store/SKILL.md) | Prepares a web app for the PWA Store, the free listing of web apps on pwa.live, from the readiness check to the finished form, and sends it only after a yes |
 
 ### By Kind of App
 
@@ -342,7 +358,7 @@ What is not tested: every AI tool and model. They differ in how well they follow
 
 ## Questions
 
-**Does it send my code anywhere?** No. The skills are text files and small scripts on your computer. The scripts contact only the site you ask them to check. Your AI tool has its own rules. The separate `skills` installer sends anonymous usage data unless you set `DISABLE_TELEMETRY=1`.
+**Does it send my code anywhere?** No. The skills are text files and small scripts on your computer. The scripts load the site you ask them to check, and the files that its pages name, also from other addresses. The offline test and the icon maker start your own Chrome or Edge with an empty profile. In the offline test your page runs as for every visitor, so its own statistics may count a visit. The browser may contact its maker, as always. Your AI tool has its own rules. The separate `skills` installer sends anonymous usage data unless you set `DISABLE_TELEMETRY=1`.
 
 **Do all 34 skills fill my AI's memory?** No. The tool reads one short description per skill and opens a skill only when it fits. You can install fewer.
 
@@ -350,7 +366,7 @@ What is not tested: every AI tool and model. They differ in how well they follow
 
 **Which languages?** The skills are in English. Your AI answers in yours.
 
-**How do I update?** Run `npx skills update`, or our `add` command again, which keeps files that you changed. `npx github:pwalive/pwa-skills outdated` tells you [if you need to](#stay-up-to-date).
+**How do I update?** Did you install with `npx skills`? Run `npx skills update`. Did you copy the folders by hand? Copy the new ones. With our command, run `npx github:pwalive/pwa-skills outdated`. It says [what is old](#stay-up-to-date) and prints the command that updates only that. Skills that you changed stay as they are, and it shows where to read the new text. `add` without options is more than an update: it installs all 34 skills, for the AI tools that it finds and in the shared folder.
 
 ## Help Us Make It Better
 

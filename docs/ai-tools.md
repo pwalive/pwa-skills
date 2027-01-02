@@ -25,6 +25,8 @@ For anything about installable or offline web apps, read the pwa-start skill fir
 The model does not matter for the format. These tools run models from many companies, also local ones.
 
 <!-- tools:start -->
+These are 77 named AI tools, and one shared target: `.agents/skills/`, for tools that are not on the list (`--agent universal`). A named tool is a tool whose folder we know. It does not mean that we tested the skills in it.
+
 | AI tool | `--agent` | Folder in the project |
 |---|---|---|
 | AdaL | `adal` | `.adal/skills/` |
@@ -130,8 +132,10 @@ Upload [`dist/pwa-skills.md`](../dist/pwa-skills.md), or the file of one categor
 | `pwa-skills-publish.md` | Stores, moving, first users |
 | `pwa-skills-app-types.md` | Shops, SaaS, games and more |
 
-A chat cannot run the scripts. Run them yourself (`npx github:pwalive/pwa-skills audit https://example.com/`) and paste the result, or use the free [online tools](https://www.pwa.live/tools/).
+Each file begins with what is in it, where to start, and which other skills its texts name. For your own choice: `npx github:pwalive/pwa-skills export --skill pwa-push,pwa-ios --out my-skills.md`.
+
+A chat cannot run the scripts, and they are not in these files. Run them yourself (`npx github:pwalive/pwa-skills audit https://example.com/`) and paste the result, or use the free [online tools](https://www.pwa.live/tools/).
 
 ## Automation and APIs
 
-`catalog.json` lists every skill with its category, description and files. Load the `SKILL.md` you need into the system prompt of your own agent. The texts are MIT licensed.
+`catalog.json` lists every skill with its category, description and files. `aiTools` is the number of named tools, `sharedTarget` is the folder for all others. Load the `SKILL.md` you need into the system prompt of your own agent. The texts are MIT licensed.

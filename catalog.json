@@ -1,11 +1,15 @@
 {
   "name": "pwa-skills",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Skills that teach AI coding agents to build installable, offline-ready web apps (PWAs) properly.",
   "homepage": "https://www.pwa.live/projects/pwa-skills/",
   "repository": "https://github.com/pwalive/pwa-skills",
   "license": "MIT",
-  "aiTools": 78,
+  "aiTools": 77,
+  "sharedTarget": {
+    "id": "universal",
+    "project": ".agents/skills"
+  },
   "categories": [
     {
       "id": "start",
@@ -103,7 +107,7 @@
         {
           "name": "pwa-rescue",
           "title": "Rescue a Stuck Site",
-          "description": "Repairs a live site that a broken or forgotten service worker keeps old, blank or stuck, and removes a service worker for good. Use in an emergency when returning visitors see an old site, a blank page or endless reloads, or when an old PWA or service worker must be removed.",
+          "description": "Finds and repairs a broken or forgotten service worker that keeps a site old, blank or stuck, or takes a service worker off a site for good, with a yes before anything goes live. Use in an emergency when returning visitors see an old site, a blank page or endless reloads, or when an old PWA or service worker must be removed.",
           "files": [
             "SKILL.md",
             "assets/sw.js"
@@ -178,7 +182,8 @@
           "files": [
             "SKILL.md",
             "scripts/copies.mjs",
-            "scripts/pwa-audit.mjs"
+            "scripts/pwa-audit.mjs",
+            "scripts/routes.mjs"
           ]
         },
         {
@@ -209,12 +214,14 @@
         {
           "name": "pwa-test",
           "title": "PWA Tests",
-          "description": "Tests a PWA in a real browser, offline, after an update, on install and at sign-out, with a ready script and Playwright tests. Use when someone asks whether the app really works offline, wants automated PWA tests or CI, or before a release.",
+          "description": "Tests in a real browser what a PWA shows without a connection, with a ready script and Playwright tests, and has a list for checking the install, an update and the sign-out by hand. Use when someone asks whether the app really works offline, wants automated offline tests or CI, or before a release.",
           "files": [
             "SKILL.md",
             "assets/pwa.spec.js",
             "scripts/chrome.mjs",
-            "scripts/offline-check.mjs"
+            "scripts/judge.mjs",
+            "scripts/offline-check.mjs",
+            "scripts/routes.mjs"
           ]
         }
       ]
@@ -267,7 +274,7 @@
         {
           "name": "pwa-migrate",
           "title": "Move an App",
-          "description": "Moves an installed PWA to a new domain, folder or start page, or replaces an old app, without losing installs, data or push subscribers. Use when a domain, manifest id, start_url or scope changes, on a relaunch, or when two installed copies of an app appear.",
+          "description": "Plans the move of an installed PWA to a new domain, folder or start page, or the change from an old app to a new one, without losing installs, data or push subscribers. Use when a domain, manifest id, start_url or scope changes, on a relaunch, or when two installed copies of an app appear.",
           "files": [
             "SKILL.md"
           ]
@@ -275,7 +282,7 @@
         {
           "name": "pwa-store",
           "title": "PWA Store",
-          "description": "Puts a web app on the PWA Store, the free listing of web apps on pwa.live, from the readiness check to the finished form. Use when someone wants their app on the PWA Store or on pwa.live, or in an app store without naming one, or asks for a free store listing without a package.",
+          "description": "Prepares a web app for the PWA Store, the free listing of web apps on pwa.live, from the readiness check to the finished form, and sends it only after a yes. Use when someone wants their app on the PWA Store or on pwa.live, or in an app store without naming one, or asks for a free store listing without a package.",
           "files": [
             "SKILL.md"
           ]

@@ -7,11 +7,13 @@ The service worker is built in. Create the file and SvelteKit bundles and regist
 - SvelteKit 3: `src/service-worker/index.ts` with imports from `$app/service-worker`, `$app/env`, `$app/manifest` and `$app/paths`.
 - SvelteKit 2: `src/service-worker.ts` with `build`, `files`, `prerendered` and `version` from `$service-worker`.
 
-Precache `build` and `files`, use network first for pages, and skip `/api/` and answers marked `private` or `no-store`. The manifest goes into `static/`, its link into `src/app.html`.
+Precache `build` and `files`, use network first for pages, and skip `/api/` and answers marked `private` or `no-store`. Do not add server-rendered pages such as `/` to the list: the worker would save them for the person who is signed in while it installs. The manifest goes into `static/`, its link into `src/app.html`.
 
 SvelteKit's own navigation never makes the browser look for a new worker. Call `registration.update()` now and then, for example when the tab becomes visible.
 
 ## Angular
+
+This adds a package and changes several files, so ask first:
 
 ```bash
 ng add @angular/pwa

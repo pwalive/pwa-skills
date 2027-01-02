@@ -5,7 +5,8 @@ branding: { icon: check-circle, color: green }
 inputs:
   target: { description: A build folder or a web address, required: true }
   source: { description: "The folder with the source code, for the file and line of each problem", default: "" }
-  private: { description: "Pages that must ask for a sign-in, such as account,orders (web address only)", default: "" }
+  private: { description: "Pages that must ask for a sign-in, such as account,orders (web address only). account is next to the final address of the start page, after its redirects. /account is at the root of the site", default: "" }
+  base: { description: "Only for a build folder: the folder of the site that it belongs into, such as /shop/. It is mostly found without this", default: "" }
   strict: { description: Fail on warnings too, default: "false" }
 runs:
   using: composite
@@ -16,11 +17,15 @@ runs:
         STRICT: ${{ inputs.strict }}
         SOURCE: ${{ inputs.source }}
         PRIVATE: ${{ inputs.private }}
+        BASE: ${{ inputs.base }}
         SCRIPT: ${{ github.action_path }}/skills/pwa-audit/scripts/pwa-audit.mjs
       run: |
         options=(--markdown); if [ "$STRICT" = "true" ]; then options+=(--strict); fi
         if [ -n "$SOURCE" ]; then options+=(--source "$SOURCE"); fi
         if [ -n "$PRIVATE" ]; then options+=(--private "$PRIVATE"); fi
-        code=0; node "$SCRIPT" "$TARGET" "${options[@]}" > "$RUNNER_TEMP/pwa-audit.md" || code=$?
+        if [ -n "$BASE" ]; then options+=(--base "./${BASE#/}"); fi
+        # On Windows, bash would turn a name such as /account into a folder of the computer. The variable stops that.
+        code=0; MSYS2_ARG_CONV_EXCL="$PRIVATE" node "$SCRIPT" "$TARGET" "${options[@]}" > "$RUNNER_TEMP/pwa-audit.md" || code=$?
+        if [ "$code" = "2" ]; then echo "The PWA check could not run. The log of this step says why." > "$RUNNER_TEMP/pwa-audit.md"; fi
         tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/pwa-audit.md"
         exit "$code"

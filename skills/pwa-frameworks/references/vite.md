@@ -1,6 +1,6 @@
 # Vite, Nuxt and Astro
 
-`vite-plugin-pwa` writes the manifest and a Workbox service worker. Checked in December 2026: version 2 works with Vite 3 to 8.
+`vite-plugin-pwa` writes the manifest and a Workbox service worker. Checked in December 2026: version 2 works with Vite 3 to 8. It is a new package, so ask first:
 
 ```bash
 npm install -D vite-plugin-pwa
@@ -21,6 +21,8 @@ VitePWA({
 })
 ```
 
+The icons come from `pwa-icons`.
+
 ## Update message
 
 Import `useRegisterSW` from `virtual:pwa-register/react` (or `/vue`, `/svelte`, `/solid`, `/preact`). Show a bar while `needRefresh` is true and call `updateServiceWorker(true)` from its button. Without a framework, use `registerSW` from `virtual:pwa-register`.
@@ -36,6 +38,7 @@ self.addEventListener('message', (event) => { if (event.data?.type === 'SKIP_WAI
 ## Common mistakes
 
 - Files over 2 MB are left out of the precache, with a warning in the build output. Split the file before you raise the limit.
+- `html` in `globPatterns` saves `index.html` for everybody, without a look at its headers. That is right for a static build. When a server writes a name into the page, take `html` out and set `navigateFallback: null`.
 - The worker is off in `vite dev`. Use `vite build` and `vite preview`.
 - Precaching every image makes the first visit heavy. Save images when they are used.
 - Lazy chunks: people with an open tab still ask for old chunks after a deploy. Keep old files on the server for a while.

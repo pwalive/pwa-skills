@@ -1,0 +1,421 @@
+[
+  {
+    "why": "It asks for a yes, or it forbids the act. The yes is in the sentence or right beside it.",
+    "sentences": {
+      "pwa-frameworks": [
+        "Do not save pages with forms that post, or fetch a fresh token when the form is sent.",
+        "**Ask before you add a package.**",
+        "This adds a package and changes several files, so ask first:"
+      ],
+      "pwa-rescue": [
+        "Finds and repairs a broken or forgotten service worker that keeps a site old, blank or stuck, or takes a service worker off a site for good, with a yes before anything goes live.",
+        "**Do not delete the worker file.**",
+        "Put it live, only after a yes",
+        "It does not replace the yes.",
+        "After the yes, deploy only this change, and purge only that address at the CDN.",
+        "Do not send `Clear-Site-Data: \"storage\"` as the first step.",
+        "Do not ship a new clever worker in the emergency."
+      ],
+      "pwa-updates": [
+        "It needs `no-cache`, and after a yes one purge of this address",
+        "Do not tell users to clear their browser data."
+      ],
+      "pwa-push": [
+        "Never print, log or commit the private one.",
+        "**Send** with `assets/send.mjs` (Node, needs the package `web-push`, so ask first), or the same steps with `web-push` for PHP, `pywebpush` for Python, `webpush-go` for Go."
+      ],
+      "pwa-test": [
+        "Do not send real orders, messages or sign-ups to a live site."
+      ],
+      "pwa-analytics": [
+        "Do not send endpoint addresses of push subscriptions, tokens or typed text."
+      ],
+      "pwa-apple-app-store": [
+        "Do not send the same app again with a longer text.",
+        "It adds packages and a native project, so ask first."
+      ],
+      "pwa-get-listed": [
+        "Never accept terms, confirm ownership or invent facts, numbers or reviews for them.",
+        "Show every text, and post nothing without a yes for that text and that place."
+      ],
+      "pwa-migrate": [
+        "**Do not redirect the whole old domain at once.**"
+      ],
+      "pwa-store": [
+        "Send it, after a yes",
+        "They send it themselves, or you do it after a clear yes to these answers and to their email address.",
+        "Send each app once."
+      ],
+      "the introduction of the exports": [
+        "The person can add them with `npx skills add pwalive/pwa-skills --skill NAME`, or give you the file with all skills."
+      ],
+      "pwa-service-worker": [
+        "Deploy it, after a yes.",
+        "If this version ever saved a page that it should not have: put the address on the `PRIVATE` list, and deploy after a yes."
+      ],
+      "pwa-security": [
+        "Ask before you change headers on a live site."
+      ]
+    }
+  },
+  {
+    "why": "Only the person does this. The sentence says so.",
+    "sentences": {
+      "pwa-convert": [
+        "The person decides when it goes live."
+      ],
+      "pwa-apple-app-store": [
+        "**What the person must do:** open the developer account, pay if there is a fee, accept agreements, upload, submit."
+      ],
+      "pwa-get-listed": [
+        "An honest post by the maker, once, with answers to questions"
+      ],
+      "pwa-google-play": [
+        "**What the person must do:** open the developer account, pay if there is a fee, accept agreements, upload, submit."
+      ],
+      "pwa-microsoft-store": [
+        "**What the person must do:** open the developer account, pay if there is a fee, accept agreements, upload, submit.",
+        "The person uploads the `.msixbundle`."
+      ],
+      "pwa-store": [
+        "Read and accept the terms, and confirm that the app is theirs."
+      ]
+    }
+  },
+  {
+    "why": "What the finished app, its server or its users do. It describes code of the project, no act of the AI.",
+    "sentences": {
+      "pwa-convert": [
+        "Send `Cache-Control: private, no-store` for signed-in visitors."
+      ],
+      "pwa-frameworks": [
+        "Send `index.html` and `flutter_bootstrap.js` with `Cache-Control: no-cache`.",
+        "Send `Cache-Control: no-cache` for it.",
+        "Send `Cache-Control: private, no-store` for every page that shows something of the signed-in person."
+      ],
+      "pwa-ios": [
+        "Send waiting work on start, on `online` and when the app becomes visible (`pwa-offline-data`)"
+      ],
+      "pwa-offline-data": [
+        "To add it, register a sync after saving and send from the worker:",
+        "The worker's `sync` event must use the same lock name (`app-outbox`), so that page and worker do not send the same change twice.",
+        "Both sides send?",
+        "Give every message an id, keep the messages for some time, and first send all of them after the id in the address.",
+        "Accept the connection and close it with code 4401 when the session is over.",
+        "Deleting a waiting change after an error.",
+        "Handle `QuotaExceededError` by removing caches, never by dropping unsent changes."
+      ],
+      "pwa-app-features": [
+        "Send the real number from the server with each push."
+      ],
+      "pwa-push": [
+        "Delete a subscription when the push service answers 404 or 410.",
+        "**Turn off.**",
+        "A way to turn it off",
+        "iPhone and iPad: install the app first, then turn it on inside the app (`pwa-ios`)",
+        "Respect the night in the person's time zone, and send nothing twice.",
+        "404 or 410: expired, delete it."
+      ],
+      "pwa-accessibility": [
+        "Do not remove a message with a button after a few seconds.",
+        "Announce \"offline\" once, not at every change of a weak signal."
+      ],
+      "pwa-performance": [
+        "Send HTML with the main content."
+      ],
+      "pwa-security": [
+        "Turn off push for this device (`pwa-push`).",
+        "No uploads in a folder from which a script could be served.",
+        "Serve uploads from another domain, or as downloads with `nosniff`."
+      ],
+      "pwa-analytics": [
+        "Send `mode` with each page view.",
+        "Remove the tag from the address bar with `history.replaceState`, or it is shared along.",
+        "Offline events: store the least possible, delete them after sending, and drop them when consent is withdrawn."
+      ],
+      "pwa-for-bookings": [
+        "Offline, offer \"Send request when online\" and call it a request."
+      ],
+      "pwa-for-content": [
+        "Show the list, and a way to remove entries.",
+        "The template deletes only caches whose names begin with the folder of the app, such as `/ pages-1`."
+      ],
+      "pwa-for-field-work": [
+        "Send texts first, photos after, one by one, so that a weak signal is enough for the important part.",
+        "Keep or remove it on purpose.",
+        "Never delete on the device before the server has confirmed."
+      ],
+      "pwa-for-games": [
+        "Compress Wasm on the server and send it as `application/wasm`.",
+        "Send each one once, with a key."
+      ],
+      "pwa-for-learning": [
+        "Streaks: count the day in the learner's time zone, and accept events that arrive late."
+      ],
+      "pwa-for-media": [
+        "A button per episode with its size, progress and a way to delete it.",
+        "Release the address when finished."
+      ],
+      "pwa-for-shops": [
+        "Offer \"Send when I am online\", and confirm only after the server's answer.",
+        "Never take an order offline as if it were placed."
+      ],
+      "pwa-service-worker": [
+        "When the new version takes over, it deletes everything in its own folder from the old caches.",
+        "The new version deletes the copy when it takes over."
+      ]
+    }
+  },
+  {
+    "why": "A change in the files of the project, for a task that asks for it. The rule under the heading says so.",
+    "sentences": {
+      "pwa-frameworks": [
+        "Replace the Angular icons that the command adds."
+      ],
+      "pwa-manifest": [
+        "Set it before launch and never change it."
+      ],
+      "pwa-rescue": [
+        "Remove the reload first, then use `register.js` from `pwa-updates`."
+      ],
+      "pwa-updates": [
+        "Let the build write a version or commit id into `VERSION`.",
+        "Fix the setting"
+      ],
+      "pwa-audit": [
+        "\"You did not change it\": replace it with the new one."
+      ],
+      "pwa-debug": [
+        "Asked for a repair, change that one thing, and repeat the steps that failed, in the same browser that failed."
+      ],
+      "pwa-test": [
+        "Asked to repair it, change the app, not the test."
+      ],
+      "pwa-service-worker": [
+        "In the project, replace the file with the new one.",
+        "If it is yours, delete it once in the `activate` event: `await (await caches.open('app-shell-1')).delete('/')`, with your old version number."
+      ]
+    }
+  },
+  {
+    "why": "It explains a fact or says what happens. Nobody is told to do it.",
+    "sentences": {
+      "pwa-start": [
+        "Read the project first: `package.json`, the framework config, the public folder, an existing manifest or service worker, sign-in, and how it is deployed."
+      ],
+      "pwa-convert": [
+        "Two workers for the same scope replace each other on every visit."
+      ],
+      "pwa-frameworks": [
+        "Two plugins replace each other's worker.",
+        "Plugins and settings change a live site at once."
+      ],
+      "pwa-icons": [
+        "It draws in a temporary browser profile, which it deletes at the end, and writes these files.",
+        "It works in the browser and uploads nothing."
+      ],
+      "pwa-install-prompt": [
+        "Chrome is testing newer ways to install, `navigator.install()` and an `<install>` element."
+      ],
+      "pwa-ios": [
+        "Safari deletes script storage of a **website** after seven days of browser use without a visit."
+      ],
+      "pwa-rescue": [
+        "The file removes the caches, unregisters itself and reloads the open tabs.",
+        "People who do not come back today get the repair when they do.",
+        "It also deletes unsent work and signs people out."
+      ],
+      "pwa-updates": [
+        "That also deletes their unsent work."
+      ],
+      "pwa-audit": [
+        "The script reports, it repairs nothing.",
+        "Run it again after the fixes, and show the new result."
+      ],
+      "pwa-performance": [
+        "`start_url` must not redirect."
+      ],
+      "pwa-security": [
+        "Deleting data is not enough.",
+        "The header `Clear-Site-Data: \"cache\", \"storage\"` on the answer helps too, but it also deletes unsent work.",
+        "List what you found with the file and line, who could be harmed and how to fix it."
+      ],
+      "pwa-test": [
+        "**Side effects:** The script starts Chrome or Edge with a new, temporary profile and deletes it at the end."
+      ],
+      "pwa-analytics": [
+        "Uninstalls are invisible."
+      ],
+      "pwa-google-play": [
+        "An app with accounts needs a way to delete the account, also on the web."
+      ],
+      "pwa-migrate": [
+        "A redirect to another domain breaks out of the app window, and a redirected `/sw.js` can never be updated."
+      ],
+      "pwa-store": [
+        "People open and install the app from its own website."
+      ],
+      "llms.txt": [
+        "`offline` uses a temporary browser profile and deletes it again."
+      ],
+      "pwa-service-worker": [
+        "When it is missing, the worker does not install and says why in the console."
+      ]
+    }
+  },
+  {
+    "why": "A heading, a name in a table, words for the users of the app, or the description by which an AI finds the skill.",
+    "sentences": {
+      "pwa-start": [
+        "Build, fix",
+        "Deploy, submit",
+        "Check before launch",
+        "Numbers after launch"
+      ],
+      "pwa-convert": [
+        "Use when someone says make my site a PWA, add app install, convert this website to an app, or add offline support to an existing project."
+      ],
+      "pwa-frameworks": [
+        "Install, push, an offline page, visited pages"
+      ],
+      "pwa-install-prompt": [
+        "Use for beforeinstallprompt, add to home screen, an install banner or button, a missing browser prompt, detecting an installed app, or when too few people install the app.",
+        "Say what the person gets: \"Install the app to read offline\", not \"Install our PWA\"."
+      ],
+      "pwa-ios": [
+        "Install",
+        "People install by hand: Share, then Add to Home Screen.",
+        "To install: tap Share, then Add to Home Screen."
+      ],
+      "pwa-manifest": [
+        "Creates, fixes and explains the web app manifest, with name, id, start_url, scope, display, colors, screenshots and shortcuts."
+      ],
+      "pwa-offline-data": [
+        "**Merge by field**: when people change different fields."
+      ],
+      "pwa-rescue": [
+        "Prepare the repair"
+      ],
+      "pwa-updates": [
+        "Fix"
+      ],
+      "pwa-audit": [
+        "Checks a PWA, live or as a finished build, and lists what to fix for manifest, icons, screenshots, service worker, iPhone, security and private pages, with a score.",
+        "Use for a PWA audit, review or check before launch, for a replacement of the old Lighthouse PWA score, or as a check in CI.",
+        "For repairs:"
+      ],
+      "pwa-analytics": [
+        "Do people install?"
+      ],
+      "pwa-get-listed": [
+        "Use only when someone asks how to launch or promote their web app, where to list it, or how to get traffic for it.",
+        "Launch and Get Found",
+        "A page \"How to install\" with steps for Android, iPhone and computers."
+      ],
+      "pwa-google-play": [
+        "Remove the address bar"
+      ],
+      "pwa-store": [
+        "The form: https://www.pwa.live/directory/submit/"
+      ],
+      "pwa-for-content": [
+        "Use when the project mainly publishes text and should be readable offline or installable."
+      ],
+      "pwa-for-games": [
+        "Use when the project is a web game that should install, play offline or feel like a native game."
+      ],
+      "pwa-for-saas": [
+        "PWA plan for SaaS products, dashboards, CRMs, admin panels and internal company tools, covering sign-in, roles, teams, updates, desktop install and offline drafts.",
+        "Use when the project is a web app behind a login that should install like a desktop or phone app."
+      ],
+      "the introduction of the exports": [
+        "PWA Skills: Install",
+        "PWA Skills: Publish",
+        "`pwa-skills-offline.md`: service worker, offline data, new versions, emergency repair."
+      ],
+      "llms.txt": [
+        "Install",
+        "Publish"
+      ]
+    }
+  },
+  {
+    "why": "A step of a test, on the own device, a test server or a test copy that the text names.",
+    "sentences": {
+      "pwa-offline-data": [
+        "Test it: lock a real phone for a minute, and restart the test server."
+      ],
+      "pwa-push": [
+        "DevTools, Application > Background services > Push messaging, start recording, send the test again."
+      ],
+      "pwa-test": [
+        "Install in Chrome on a computer and on Android",
+        "Send yourself a push with the app closed, tap it"
+      ],
+      "pwa-migrate": [
+        "Install the old version on a phone **before** the change."
+      ],
+      "pwa-for-field-work": [
+        "Close the app in between, restart the phone."
+      ],
+      "pwa-for-learning": [
+        "Load a unit, flight mode, finish two lessons, close the app, go online: progress is right, once."
+      ],
+      "pwa-for-media": [
+        "Delete a download: the storage really gets smaller."
+      ],
+      "pwa-for-shops": [
+        "Pay on a real iPhone inside the installed app, with the bank's confirmation page and the way back."
+      ]
+    }
+  },
+  {
+    "why": "Advice for a plan on a live domain or server. The person carries it out. The text, or the rule under the heading, asks for a yes for each step.",
+    "sentences": {
+      "pwa-updates": [
+        "Keep the previous release's files on the server for some days."
+      ],
+      "pwa-migrate": [
+        "Bring the old app online and send everything (`pwa-offline-data`).",
+        "**Tell people inside the old app**, with a link to the new address and one line on how to install it.",
+        "Then redirect the pages with 301, and keep the old domain for at least a year.",
+        "Move it through the account on the server."
+      ]
+    }
+  },
+  {
+    "why": "A command. The text around it says what it downloads or writes, or that the AI must ask first.",
+    "sentences": {
+      "pwa-frameworks": [
+        "`ng add @angular/pwa`",
+        "ng add @angular/pwa",
+        "npm install -D vite-plugin-pwa"
+      ],
+      "pwa-icons": [
+        "node scripts/make-icons.mjs path/to/logo.svg --background \"#1d4ed8\" --out public/icons"
+      ],
+      "pwa-push": [
+        "node scripts/make-keys.mjs --subject mailto:support@their-domain.com --file .env"
+      ],
+      "pwa-audit": [
+        "A command with `npx` also downloads the package into npm's cache, so use `node` with the file in this skill when nothing may be written.",
+        "npx github:pwalive/pwa-skills outdated   # compares with the newest release, needs the internet"
+      ],
+      "pwa-google-play": [
+        "npx @bubblewrap/cli init --manifest=https://example.com/manifest.webmanifest",
+        "npx @bubblewrap/cli build"
+      ],
+      "the introduction of the exports": [
+        "`npx github:pwalive/pwa-skills audit https://example.com/`.",
+        "`npx github:pwalive/pwa-skills icons logo.svg --background \"#1d4ed8\" --out icons`, with Chrome or Edge.",
+        "`npx github:pwalive/pwa-skills offline https://example.com/`, with Chrome or Edge."
+      ],
+      "llms.txt": [
+        "Install with `npx skills add pwalive/pwa-skills`.",
+        "audit: `npx github:pwalive/pwa-skills audit https://example.com/` checks the page, manifest, real icon sizes, service worker and security headers of a live site or a build folder.",
+        "offline: `npx github:pwalive/pwa-skills offline https://example.com/` opens the site in a real Chrome, asks it if the app can be installed, cuts the connection and tests what still opens.",
+        "icons: `npx github:pwalive/pwa-skills icons logo.svg` makes all app icons from one logo, also the maskable ones."
+      ]
+    }
+  }
+]

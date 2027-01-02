@@ -13,7 +13,7 @@
   "pwa-push": ["Send a notification when an order ships", "Notifications do not arrive on iPhone"],
   "pwa-app-features": ["Let people share photos into my app", "Show a number on the app icon"],
   "pwa-audit": ["Check my site and list what is missing for a PWA", "Can someone open my customers' pages without signing in?", "Are the files we copied from PWA Skills still up to date?"],
-  "pwa-test": ["Prove that it works offline", "Add tests for the install and the update"],
+  "pwa-test": ["Prove that it works offline", "Add offline tests to our project"],
   "pwa-debug": ["Why is there no install button?", "It works on my computer but not on the live site"],
   "pwa-security": ["Two people share a computer. Is anything left after signing out?"],
   "pwa-performance": ["The app starts slowly from the icon"],
